@@ -69,21 +69,24 @@ _THREE_PHASE = frozenset({THREE_PHASE})
 def battery_power(values: Mapping[str, Any]) -> int | None:
     """Return the battery power in W, positive while discharging.
 
-    Register 5214 has the sign; older firmware only has 13022, a magnitude
-    whose direction comes from the power flow bits (some firmware writes it
-    as a negative number, so the magnitude is taken).
+    The amount comes from 5214, or from 13022 on firmware without 5214 (13022
+    has no direction; some firmware writes it as a negative number, so only
+    its magnitude counts). The direction comes from the power flow bits: the
+    sign of 5214 is not documented, so it is used only when the bits are
+    missing.
     """
-    if (signed := values.get("battery_power_signed")) is not None:
-        return signed
-    magnitude = values.get("battery_power_magnitude")
+    signed = values.get("battery_power_signed")
+    amount = signed if signed is not None else values.get("battery_power_magnitude")
     flow = values.get("power_flow_status")
-    if magnitude is None or flow is None:
+    if amount is None:
         return None
-    magnitude = abs(magnitude)
+    if flow is None:
+        return signed
+    amount = abs(amount)
     if flow & FLOW_CHARGING:
-        return -magnitude
+        return -amount
     if flow & FLOW_DISCHARGING:
-        return magnitude
+        return amount
     return 0
 
 

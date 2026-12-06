@@ -105,6 +105,20 @@ class HybridTest(DeviceTestCase):
         self.units[1].u32(13003, 123457)
         self.assertEqual((await self.poll(device))["total_pv_energy"], 12345.7)
 
+    async def test_battery_direction_comes_from_the_power_flow_bits(self) -> None:
+        identity, values = await async_identify(self.client, "inverter", 1)
+        device = SungrowDevice(self.client, identity, values)
+        await self.poll(device)
+        keys = ("battery_power", "battery_charge_power", "battery_discharge_power")
+        self.units[1].s32(5214, 2500)  # the same amount with the other sign, still charging
+        data = await self.poll(device)
+        self.assertEqual(tuple(data[key] for key in keys), (-2500, 2500, 0))
+        self.units[1].u16(13001, 0x05)  # PV and discharging
+        data = await self.poll(device)
+        self.assertEqual(tuple(data[key] for key in keys), (2500, 0, 2500))
+        self.units[1].u16(13001, 0x01)  # PV only, the battery rests
+        self.assertEqual((await self.poll(device))["battery_power"], 0)
+
     async def test_refused_register_is_found_and_skipped(self) -> None:
         self.units[1].refuse(5214, 5215)  # some firmware does not have the signed battery power
         identity, values = await async_identify(self.client, "inverter", 1)
