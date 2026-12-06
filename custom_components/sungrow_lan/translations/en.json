@@ -28,7 +28,7 @@
       },
       "home_manager": {
         "title": "iHomeManager",
-        "description": "Enter the address of the iHomeManager. Its Modbus server must be switched on first in the iSolarCloud app (iHomeManager settings, forwarding channel settings, without SSL).",
+        "description": "Enter the address of the iHomeManager. Its Modbus server must be switched on first (iHomeManager settings, forwarding channel, without SSL). This setting needs installer access in the iSolarCloud app, so usually your installer has to switch it on.",
         "data": {
           "host": "Host",
           "port": "Port",
@@ -156,6 +156,9 @@
       },
       "battery_state_of_health": {
         "name": "Battery state of health"
+      },
+      "battery_stored_energy": {
+        "name": "Battery stored energy"
       },
       "battery_temperature": {
         "name": "Battery temperature"

@@ -70,8 +70,10 @@ to add:
   inverter* when you add the inverter. The wallbox is then read through the same
   connection (units 3, 2 and 4 are tried) and shown as a device connected via the
   inverter.
-- **iHomeManager:** its Modbus server must be switched on first in the iSolarCloud
-  app (iHomeManager settings, forwarding channel, without SSL).
+- **iHomeManager:** its Modbus server must be switched on first (iHomeManager
+  settings, forwarding channel, without SSL). This setting needs installer access in
+  the iSolarCloud app, so usually your installer has to switch it on for you. Without
+  it, the iHomeManager accepts the connection and closes it again at once.
 - **Options:** how often the devices are read, 10 to 300 seconds (default 15).
 - **Reconfigure:** the address of a device can be changed later; the integration
   checks that the same device answers there.
@@ -99,8 +101,10 @@ Power sensors use the signs of Home Assistant's energy dashboard:
   discharging power* are the same values split into two sensors that are never
   negative.
 
-**Who owns the grid meter?** When an iHomeManager manages your system, the grid
-meter belongs to it, and the inverter reports no grid values. The inverter then gets
+**Who owns the grid meter?** Without an iHomeManager (the usual case) the grid meter
+is connected to the inverter, and the inverter gets the grid entities. When an
+iHomeManager manages your system, the grid meter belongs to it, and the inverter
+reports no grid values. The inverter then gets
 no grid entities; add the iHomeManager and take the grid values from there. The
 iHomeManager's grid power is taken as positive while importing, as in other
 projects; please report it if your values have the opposite sign.
@@ -138,7 +142,7 @@ projects; please report it if your values have the opposite sign.
 
 | Message | Meaning |
 |---|---|
-| *No answer from the device* | Wrong address or port, Modbus not switched on (iHomeManager), or the device accepts no further connection (see above). |
+| *No answer from the device* | Wrong address or port, Modbus not switched on (iHomeManager: only your installer can switch it on), or the device accepts no further connection (see above). |
 | *Something answered, but not the expected Sungrow device* | Check the unit ID and the kind of device you picked. |
 | *No Sungrow wallbox answered behind the inverter* | No wallbox at units 3, 2 or 4; untick the option to add the inverter alone. |
 | *A different device answers at …* | The address now belongs to another device (a new DHCP lease, for example): change it with **Reconfigure**. |

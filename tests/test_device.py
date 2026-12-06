@@ -177,6 +177,10 @@ class HybridWithForeignMeterTest(DeviceTestCase):
         self.assertNotIn(METER, device.probe())
         self.assertIsNone(data["grid_power"])
         self.assertIsNone(data["load_power"])
+        # The inverter still counts what the house used directly from the PV.
+        self.assertEqual(data["daily_direct_consumption_energy"], 8.7)
+        self.assertEqual(data["total_direct_consumption_energy"], 4567.8)
+        self.assertEqual(data["battery_stored_energy"], 10.48)
 
 
 class HybridWithoutBatteryTest(DeviceTestCase):

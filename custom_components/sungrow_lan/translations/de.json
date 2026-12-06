@@ -28,7 +28,7 @@
       },
       "home_manager": {
         "title": "iHomeManager",
-        "description": "Gib die Adresse des iHomeManagers ein. Sein Modbus-Server muss vorher in der iSolarCloud-App eingeschaltet werden (iHomeManager-Einstellungen, Weiterleitungskanal-Einstellungen, ohne SSL).",
+        "description": "Gib die Adresse des iHomeManagers ein. Sein Modbus-Server muss vorher eingeschaltet sein (iHomeManager-Einstellungen, Weiterleitungskanal, ohne SSL). Das geht nur mit einer Installateur-Berechtigung in der iSolarCloud-App, meist muss es also dein Installateur einschalten.",
         "data": {
           "host": "Host",
           "port": "Port",
@@ -156,6 +156,9 @@
       },
       "battery_state_of_health": {
         "name": "Batterie-Gesundheitszustand"
+      },
+      "battery_stored_energy": {
+        "name": "Energie in der Batterie"
       },
       "battery_temperature": {
         "name": "Batterietemperatur"

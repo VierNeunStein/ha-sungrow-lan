@@ -15,5 +15,7 @@ First version.
 - iHomeManager.
 - Energy sensors for the energy dashboard with protection against glitches and
   restore after restarts.
+- Energy stored in the battery (level times capacity) and the PV energy used
+  directly in the house, also when an iHomeManager owns the grid meter.
 - Config flow with model detection, reconfigure flow, options (scan interval),
   diagnostics, English and German translations.

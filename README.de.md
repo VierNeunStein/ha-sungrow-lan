@@ -74,9 +74,11 @@ auswählen, was hinzugefügt werden soll:
   Sungrow-Wallbox am Wechselrichter suchen* anhaken. Die Wallbox wird dann über
   dieselbe Verbindung gelesen (es werden die Units 3, 2 und 4 probiert) und als Gerät
   angezeigt, das über den Wechselrichter verbunden ist.
-- **iHomeManager:** Sein Modbus-Server muss zuerst in der iSolarCloud-App
-  eingeschaltet werden (Einstellungen des iHomeManagers, Weiterleitungskanal, ohne
-  SSL).
+- **iHomeManager:** Sein Modbus-Server muss zuerst eingeschaltet werden
+  (Einstellungen des iHomeManagers, Weiterleitungskanal, ohne SSL). Das geht nur mit
+  einer Installateur-Berechtigung in der iSolarCloud-App; meist muss das also dein
+  Installateur für dich erledigen. Solange es aus ist, nimmt der iHomeManager die
+  Verbindung an und trennt sie sofort wieder.
 - **Optionen:** wie oft die Geräte gelesen werden, 10 bis 300 Sekunden (Standard 15).
 - **Neu konfigurieren:** Die Adresse eines Geräts lässt sich später ändern; die
   Integration prüft, dass dort dasselbe Gerät antwortet.
@@ -104,8 +106,10 @@ Leistungs-Sensoren verwenden die Vorzeichen des Energie-Dashboards:
   *Batterie-Entladeleistung* sind dieselben Werte, aufgeteilt in zwei Sensoren, die
   nie negativ werden.
 
-**Wem gehört der Netzzähler?** Wenn ein iHomeManager deine Anlage steuert, gehört
-der Netzzähler ihm, und der Wechselrichter meldet keine Netzwerte. Der
+**Wem gehört der Netzzähler?** Ohne iHomeManager (der Normalfall) hängt der
+Netzzähler am Wechselrichter, und der Wechselrichter bekommt die Netz-Entitäten.
+Wenn ein iHomeManager deine Anlage steuert, gehört der Netzzähler ihm, und der
+Wechselrichter meldet keine Netzwerte. Der
 Wechselrichter bekommt dann keine Netz-Entitäten; füge den iHomeManager hinzu und
 nimm die Netzwerte von dort. Die Netzleistung des iHomeManagers wird wie in anderen
 Projekten als positiv beim Bezug gelesen; bitte melde dich, wenn deine Werte das
@@ -147,7 +151,7 @@ umgekehrte Vorzeichen haben.
 
 | Meldung | Bedeutung |
 |---|---|
-| *Keine Antwort vom Gerät* | Falsche Adresse oder falscher Port, Modbus nicht eingeschaltet (iHomeManager) oder das Gerät nimmt keine weitere Verbindung an (siehe oben). |
+| *Keine Antwort vom Gerät* | Falsche Adresse oder falscher Port, Modbus nicht eingeschaltet (iHomeManager: kann nur dein Installateur einschalten) oder das Gerät nimmt keine weitere Verbindung an (siehe oben). |
 | *Es hat etwas geantwortet, aber nicht das erwartete Sungrow-Gerät* | Unit-ID und die gewählte Geräteart prüfen. |
 | *Hinter dem Wechselrichter hat keine Sungrow-Wallbox geantwortet* | Keine Wallbox an den Units 3, 2 oder 4; Haken wegnehmen, um nur den Wechselrichter hinzuzufügen. |
 | *Unter … antwortet ein anderes Gerät* | Die Adresse gehört jetzt einem anderen Gerät (zum Beispiel nach einer neuen DHCP-Zuteilung): mit **Neu konfigurieren** ändern. |

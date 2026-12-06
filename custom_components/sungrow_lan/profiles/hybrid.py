@@ -15,6 +15,7 @@ from ..registers import (
     BATTERY,
     METER,
     THREE_PHASE,
+    Calc,
     Counter,
     DType,
     Field,
@@ -84,6 +85,15 @@ def battery_power(values: Mapping[str, Any]) -> int | None:
     if flow & FLOW_DISCHARGING:
         return magnitude
     return 0
+
+
+def stored_energy(values: Mapping[str, Any]) -> float | None:
+    """Return the energy in the battery in kWh: its level times its capacity."""
+    level = values.get("battery_level")
+    capacity = values.get("battery_capacity")
+    if level is None or capacity is None:
+        return None
+    return round(level * capacity / 100, 2)
 
 
 def _mppt_rows(number: int, voltage_address: int) -> list[Field]:
@@ -180,13 +190,24 @@ FIELDS = (
         diagnostic=True,
         requires=_BATTERY,
     ),
+    Calc(
+        key="battery_stored_energy",
+        func=stored_energy,
+        unit="kWh",
+        device_class="energy_storage",
+        state_class="measurement",
+        precision=2,
+        requires=_BATTERY,
+    ),
     current("bms_max_charge_current", 5635, scale=1, diagnostic=True, enabled=False, requires=_BATTERY),
     current("bms_max_discharge_current", 5636, scale=1, diagnostic=True, enabled=False, requires=_BATTERY),
     # Energy counters.
     energy("daily_pv_energy", 13002, Counter.RESETTING, dtype=DType.U16),
     energy("total_pv_energy", 13003, Counter.LIFETIME),
-    energy("daily_direct_consumption_energy", 13017, Counter.RESETTING, dtype=DType.U16, requires=_METER),
-    energy("total_direct_consumption_energy", 13018, Counter.LIFETIME, requires=_METER),
+    # The inverter counts the PV energy used directly in the house also when the
+    # meter is not its own (with an iHomeManager it still reports it).
+    energy("daily_direct_consumption_energy", 13017, Counter.RESETTING, dtype=DType.U16),
+    energy("total_direct_consumption_energy", 13018, Counter.LIFETIME),
     energy("daily_battery_discharge_energy", 13026, Counter.RESETTING, dtype=DType.U16, requires=_BATTERY),
     energy("total_battery_discharge_energy", 13027, Counter.LIFETIME, requires=_BATTERY),
     energy("daily_grid_import_energy", 13036, Counter.RESETTING, dtype=DType.U16, requires=_METER),

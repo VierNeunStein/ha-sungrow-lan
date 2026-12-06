@@ -28,6 +28,9 @@
       "battery_state_of_health": {
         "default": "mdi:battery-heart-variant"
       },
+      "battery_stored_energy": {
+        "default": "mdi:battery-high"
+      },
       "charger_enabled": {
         "default": "mdi:ev-station"
       },

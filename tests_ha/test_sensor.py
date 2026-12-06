@@ -73,11 +73,13 @@ async def test_hybrid_values(hass: HomeAssistant, network: FakeNetwork) -> None:
         "battery_state_of_health": "100.0",
         "battery_temperature": "21.5",
         "battery_capacity": "16.0",
+        "battery_stored_energy": "10.48",
         "grid_frequency": "49.98",
         "inverter_temperature": "41.2",
         "phase_c_voltage": "229.8",
         "daily_pv_energy": "25.3",
         "total_pv_energy": "12345.6",
+        "daily_direct_consumption_energy": "8.7",
         "total_grid_import_energy": "3456.7",
         "total_grid_export_energy": "5678.9",
         "total_battery_charge_energy": "2500.0",
@@ -133,6 +135,9 @@ async def test_meter_of_someone_else(hass: HomeAssistant, network: FakeNetwork) 
     for key in ("grid_power", "load_power", "total_grid_import_energy"):
         assert entity_id(hass, HYBRID, key) is None, key
     assert state_of(hass, HYBRID, "pv_power") == "6100"
+    # What the house used directly from the PV is still counted by the inverter.
+    assert state_of(hass, HYBRID, "daily_direct_consumption_energy") == "8.7"
+    assert state_of(hass, HYBRID, "battery_stored_energy") == "10.48"
 
 
 async def test_string_inverter(hass: HomeAssistant, network: FakeNetwork) -> None:

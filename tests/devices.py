@@ -87,10 +87,10 @@ def hybrid(*, meter: bool = True, battery: bool = True) -> Registers:
     regs.u16(13002, 253).u32(13003, 123456)
     regs.s32(13034, 3600)
     regs.s16(13031, 88).s16(13032, 87).s16(13033, 89)
+    regs.u16(13017, 87).u32(13018, 45678)  # direct consumption, counted with or without own meter
     if meter:
         regs.s32(13008, 1450)
         regs.s32(13010, 2150)  # exporting 2150 W
-        regs.u16(13017, 87).u32(13018, 45678)
         regs.u16(13029, 512)
         regs.u16(13036, 12).u32(13037, 34567)
         regs.u16(13045, 98).u32(13046, 56789)
