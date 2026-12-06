@@ -1,0 +1,66 @@
+name: Validate
+
+on:
+  push:
+  pull_request:
+  schedule:
+    # Weekly, to notice changes in Home Assistant's and HACS' rules.
+    - cron: "0 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: Tests (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.12", "3.13", "3.14"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python-version }}
+      # Protocol, registers, guards and resources: no packages needed.
+      - run: python -m unittest discover -s tests -t . -v
+
+  tests-ha:
+    name: Tests with Home Assistant (${{ matrix.name }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # The version pinned by requirements_test.txt (kept current by Dependabot).
+          - name: current
+            python-version: "3.14"
+            install: pip install -r requirements_test.txt
+          # The oldest version hacs.json allows (Home Assistant 2025.10).
+          - name: oldest supported
+            python-version: "3.13"
+            install: pip install pytest-homeassistant-custom-component==0.13.289
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: ${{ matrix.install }}
+      - run: python -m pytest tests_ha -v
+
+  hassfest:
+    name: Hassfest
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: home-assistant/actions/hassfest@master
+
+  hacs:
+    name: HACS
+    runs-on: ubuntu-latest
+    steps:
+      - uses: hacs/action@main
+        with:
+          category: integration

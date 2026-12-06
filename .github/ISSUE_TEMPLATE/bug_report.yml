@@ -1,0 +1,40 @@
+name: Problem
+description: Something does not work or shows wrong values
+labels: [bug]
+body:
+  - type: input
+    id: device
+    attributes:
+      label: Devices
+      description: Inverter model, dongle (WiNet-S, WiNet-S2 or LAN port), battery, wallbox, iHomeManager.
+      placeholder: SH10RT-20 with WiNet-S2, SBR160 battery
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: Version of this integration and of Home Assistant.
+      placeholder: Integration 0.1.0, Home Assistant 2026.12.0
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens, and what did you expect?
+      description: If values are wrong, name the entity, the value in Home Assistant and the value in the iSolarCloud app.
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostics
+      description: >
+        Device page, menu, "Download diagnostics". Drag the file here. It contains what the
+        device answered, but not its address or serial number.
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: Lines from Settings, System, Logs that mention sungrow_lan.
+      render: text

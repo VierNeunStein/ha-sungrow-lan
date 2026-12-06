@@ -1,0 +1,172 @@
+# Sungrow LAN for Home Assistant
+
+[![Validate](https://github.com/VierNeunStein/ha-sungrow-lan/actions/workflows/validate.yml/badge.svg)](https://github.com/VierNeunStein/ha-sungrow-lan/actions/workflows/validate.yml)
+[![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://hacs.xyz/docs/faq/custom_repositories)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
+**Deutsch:** [README.de.md](README.de.md)
+
+A local, **read-only** Home Assistant integration for Sungrow hybrid and string
+inverters, the batteries connected to them, Sungrow AC wallboxes and the Sungrow
+iHomeManager. It talks Modbus TCP directly to the inverter's WiNet-S dongle (or its
+LAN port), to the wallbox and to the iHomeManager. No cloud, no iSolarCloud account,
+no YAML.
+
+- **Read-only by design.** The integration only sends Modbus *read* requests
+  (function codes 3 and 4). It has no switches, numbers, selects, buttons or
+  actions, so it cannot change a setting of your system, not even by accident.
+- **Finds out by itself what you have.** The model is read from the device type
+  register; which parts answer (battery, grid meter, number of MPP trackers,
+  phases, wallbox) is detected from the device's own answers.
+- **Gentle with the WiNet-S.** One connection per device, values read in blocks,
+  a pause between requests, and a growing waiting time when the device does not
+  answer.
+- **Clean energy sensors** for the energy dashboard, protected against the glitches
+  WiNet-S dongles are known for (all-zero answers, counters that jump or drop).
+
+## Supported devices
+
+| Kind | Models |
+|---|---|
+| Hybrid inverters | SH-RS (SH3.0RS – SH10RS), SH-RT (SH5.0RT – SH10RT, also -20, -V112, -V122), SH-T (SH5T – SH25T), SH-K (SH3K6, SH4K6, SH5K-20, SH5K-V13, -30 models), MG5RL, MG6RL |
+| String inverters | SG-RS (SG3.0RS – SG10RS), SG-RT (SG3.0RT – SG20RT), SG-KTL / SG-KTL-M, SG-CX (SG30CX – SG110CX), SG-HX (SG250HX – SG350HX) |
+| Batteries | Every battery connected to a hybrid inverter (for example SBR, SBH); its values are read through the inverter |
+| Wallboxes | AC011E-01, AC22E-01, AC007-00: behind the inverter's WiNet-S or at their own address |
+| Energy manager | iHomeManager |
+
+A hybrid inverter with an unknown type code in the Sungrow hybrid range is still
+added, as "Sungrow hybrid inverter (type 0x…)". Please open an issue with its
+diagnostics so it can get its proper name.
+
+So far, model detection has been checked on a real SH10RT-20 with a WiNet-S2 dongle;
+all other values are tested against simulated devices built from the known register
+maps. Reports from other models are very welcome.
+
+## Installation
+
+### HACS
+
+1. In HACS, open the menu (three dots), choose **Custom repositories**, add
+   `https://github.com/VierNeunStein/ha-sungrow-lan` with the type **Integration**.
+2. Search for **Sungrow LAN**, download it and restart Home Assistant.
+
+### Manually
+
+Copy `custom_components/sungrow_lan` into the `custom_components` folder of your
+Home Assistant configuration and restart Home Assistant.
+
+## Setup
+
+**Settings → Devices & services → Add integration → Sungrow LAN**, then choose what
+to add:
+
+| Device | Address | Port | Unit ID |
+|---|---|---|---|
+| Inverter | the WiNet-S dongle or the inverter's LAN port | 502 | 1 |
+| iHomeManager | the iHomeManager | 502 | 247 |
+| Wallbox on its own | the wallbox | 516 (TLS) | 248 |
+
+- **Wallbox behind the inverter:** tick *Look for a Sungrow wallbox connected to the
+  inverter* when you add the inverter. The wallbox is then read through the same
+  connection (units 3, 2 and 4 are tried) and shown as a device connected via the
+  inverter.
+- **iHomeManager:** its Modbus server must be switched on first in the iSolarCloud
+  app (iHomeManager settings, forwarding channel, without SSL).
+- **Options:** how often the devices are read, 10 to 300 seconds (default 15).
+- **Reconfigure:** the address of a device can be changed later; the integration
+  checks that the same device answers there.
+
+## Energy dashboard
+
+| Energy dashboard | Sensor |
+|---|---|
+| Solar production | *PV generation total* |
+| Grid consumption | *Grid import total* |
+| Return to grid | *Grid export total* |
+| Battery: energy going in | *Battery charged total* |
+| Battery: energy coming out | *Battery discharged total* |
+| Individual device (wallbox) | *Charged energy total* of the wallbox |
+
+All of them are `kWh` sensors with the state class `total_increasing`. A lifetime
+counter never goes backwards: a reading that drops or jumps implausibly is ignored
+until it repeats, and the last value survives a restart.
+
+Power sensors use the signs of Home Assistant's energy dashboard:
+
+- *Grid power*: positive while importing, negative while exporting;
+- *Battery power*: positive while discharging, negative while charging;
+- *Grid import power* / *Grid export power* and *Battery charging power* / *Battery
+  discharging power* are the same values split into two sensors that are never
+  negative.
+
+**Who owns the grid meter?** When an iHomeManager manages your system, the grid
+meter belongs to it, and the inverter reports no grid values. The inverter then gets
+no grid entities; add the iHomeManager and take the grid values from there. The
+iHomeManager's grid power is taken as positive while importing, as in other
+projects; please report it if your values have the opposite sign.
+
+## Read-only: what that means
+
+- The Modbus client in this integration only knows the two read functions; a request
+  with any other function code is refused by the code itself, and the tests check
+  that nothing else is ever sent.
+- Settings such as the EMS mode, the state-of-charge limits or the export limit are
+  shown as sensors (some of them as diagnostic entities). They can be used in
+  automations and dashboards, but not changed.
+- Controlling the system (forced charging, export limits, starting a charge) is
+  deliberately not part of this integration.
+
+## Good to know
+
+- **Only a few connections.** WiNet-S dongles accept only a few Modbus TCP
+  connections at the same time, and an iHomeManager or other tools may already use
+  some of them. When a second program reads the same dongle, the dongle often drops
+  one of the connections. So read each dongle with one program only: replace the
+  other integration or YAML package, or put a Modbus TCP proxy in between that sends
+  all requests over a single connection.
+- **Parts that show up later** (a battery after a firmware update, a third MPP
+  tracker that only answers in daylight) get their entities automatically: the
+  entry reloads itself.
+- **Values that are not there** (no battery, no meter) get no entities at all,
+  instead of entities that always show zero.
+- **Diagnostics:** on the device page, **Download diagnostics** gives what the device
+  answered, without its address and serial number. Please attach it to issues.
+- **Debug log:** add `custom_components.sungrow_lan: debug` to the `logger`
+  configuration, or use **Enable debug logging** on the integration's page.
+
+## Troubleshooting
+
+| Message | Meaning |
+|---|---|
+| *No answer from the device* | Wrong address or port, Modbus not switched on (iHomeManager), or the device accepts no further connection (see above). |
+| *Something answered, but not the expected Sungrow device* | Check the unit ID and the kind of device you picked. |
+| *No Sungrow wallbox answered behind the inverter* | No wallbox at units 3, 2 or 4; untick the option to add the inverter alone. |
+| *A different device answers at …* | The address now belongs to another device (a new DHCP lease, for example): change it with **Reconfigure**. |
+| *Waiting … seconds before the next attempt* | The device did not answer; the integration waits a little longer after each failed attempt (up to 90 seconds). |
+
+## Credits and sources
+
+The code of this integration was written from scratch; no code was copied from other
+projects. Register addresses, scale factors and the behaviour of the WiNet-S were
+cross-checked against these projects, many thanks to their authors:
+
+- [mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant](https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant)
+  (MIT): the YAML package for hybrid and string inverters, and the register library
+  and notes about WiNet-S behaviour in its `proper-ha-integration` branch.
+- [Louisbertelsmann/Sungrow-Wallbox-Modbus-HomeAssistant](https://github.com/Louisbertelsmann/Sungrow-Wallbox-Modbus-HomeAssistant),
+  based on [SunnyCrockett/Sungrow-Wallbox-Modbus-HomeAssistant](https://github.com/SunnyCrockett/Sungrow-Wallbox-Modbus-HomeAssistant):
+  the wallbox registers (only the register facts were used).
+- [Maximo101/sungrow_ems](https://github.com/Maximo101/sungrow_ems) (MIT): the
+  iHomeManager registers.
+- [TCzerny/ha-modbus-manager](https://github.com/TCzerny/ha-modbus-manager) (MIT) and
+  the Sungrow templates of [evcc](https://github.com/evcc-io/evcc) (MIT): further
+  cross-checks.
+
+## Disclaimer
+
+This project is not affiliated with, endorsed by or supported by Sungrow. "Sungrow",
+"iSolarCloud" and "WiNet" are trademarks of their owner. Use at your own risk.
+
+## License
+
+[MIT](LICENSE)

@@ -1,0 +1,19 @@
+# Changelog
+
+## 0.1.0 (unreleased)
+
+First version.
+
+### Added
+
+- Read-only Modbus TCP client (function codes 3 and 4 only), one connection per
+  config entry, read pacing and back-off.
+- Hybrid inverters (SH-RS, SH-RT, SH-T, SH-K, MG-RL) and string inverters (SG-RS,
+  SG-RT, SG-KTL, SG-CX, SG-HX), detected by their device type code, with battery,
+  grid meter, MPP trackers and phases detected from the device's answers.
+- Sungrow AC wallboxes, behind the inverter's WiNet-S or at their own address (TLS).
+- iHomeManager.
+- Energy sensors for the energy dashboard with protection against glitches and
+  restore after restarts.
+- Config flow with model detection, reconfigure flow, options (scan interval),
+  diagnostics, English and German translations.

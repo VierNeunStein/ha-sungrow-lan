@@ -1,0 +1,300 @@
+{
+  "entity": {
+    "sensor": {
+      "active_power": {
+        "default": "mdi:sine-wave"
+      },
+      "available_current": {
+        "default": "mdi:current-ac"
+      },
+      "backup_mode": {
+        "default": "mdi:power-plug-battery"
+      },
+      "battery_charge_power": {
+        "default": "mdi:battery-arrow-up"
+      },
+      "battery_discharge_power": {
+        "default": "mdi:battery-arrow-down"
+      },
+      "battery_forced_command": {
+        "default": "mdi:battery-sync"
+      },
+      "battery_forced_power": {
+        "default": "mdi:battery-sync-outline"
+      },
+      "battery_power": {
+        "default": "mdi:home-battery"
+      },
+      "battery_state_of_health": {
+        "default": "mdi:battery-heart-variant"
+      },
+      "charger_enabled": {
+        "default": "mdi:ev-station"
+      },
+      "charger_mode": {
+        "default": "mdi:ev-station"
+      },
+      "charger_power": {
+        "default": "mdi:ev-plug-type2"
+      },
+      "charger_status": {
+        "default": "mdi:ev-station"
+      },
+      "charging_power": {
+        "default": "mdi:ev-plug-type2"
+      },
+      "charging_status": {
+        "default": "mdi:ev-station"
+      },
+      "connected_devices": {
+        "default": "mdi:devices"
+      },
+      "current_setting": {
+        "default": "mdi:current-ac"
+      },
+      "daily_battery_charge_energy": {
+        "default": "mdi:battery-arrow-up-outline"
+      },
+      "daily_battery_discharge_energy": {
+        "default": "mdi:battery-arrow-down-outline"
+      },
+      "daily_direct_consumption_energy": {
+        "default": "mdi:home-lightning-bolt-outline"
+      },
+      "daily_grid_export_energy": {
+        "default": "mdi:transmission-tower-export"
+      },
+      "daily_grid_import_energy": {
+        "default": "mdi:transmission-tower-import"
+      },
+      "daily_pv_energy": {
+        "default": "mdi:solar-power-variant"
+      },
+      "devices_in_fault": {
+        "default": "mdi:alert-circle-outline"
+      },
+      "dsp_firmware": {
+        "default": "mdi:chip"
+      },
+      "ems_mode": {
+        "default": "mdi:home-lightning-bolt-outline"
+      },
+      "export_power_limit": {
+        "default": "mdi:transmission-tower-export"
+      },
+      "export_power_limitation": {
+        "default": "mdi:transmission-tower-export"
+      },
+      "feed_in_limit": {
+        "default": "mdi:transmission-tower-export"
+      },
+      "feed_in_limitation": {
+        "default": "mdi:transmission-tower-export"
+      },
+      "feed_in_limitation_ratio": {
+        "default": "mdi:transmission-tower-export"
+      },
+      "grid_draw_permitted": {
+        "default": "mdi:transmission-tower-import"
+      },
+      "grid_export_power": {
+        "default": "mdi:transmission-tower-export"
+      },
+      "grid_import_power": {
+        "default": "mdi:transmission-tower-import"
+      },
+      "grid_phase_a_power": {
+        "default": "mdi:transmission-tower"
+      },
+      "grid_phase_b_power": {
+        "default": "mdi:transmission-tower"
+      },
+      "grid_phase_c_power": {
+        "default": "mdi:transmission-tower"
+      },
+      "grid_power": {
+        "default": "mdi:transmission-tower"
+      },
+      "inverter_power": {
+        "default": "mdi:sine-wave"
+      },
+      "load_power": {
+        "default": "mdi:home-lightning-bolt"
+      },
+      "max_soc": {
+        "default": "mdi:battery-high"
+      },
+      "min_soc": {
+        "default": "mdi:battery-low"
+      },
+      "mppt10_current": {
+        "default": "mdi:solar-panel"
+      },
+      "mppt10_power": {
+        "default": "mdi:solar-power"
+      },
+      "mppt10_voltage": {
+        "default": "mdi:solar-panel"
+      },
+      "mppt11_current": {
+        "default": "mdi:solar-panel"
+      },
+      "mppt11_power": {
+        "default": "mdi:solar-power"
+      },
+      "mppt11_voltage": {
+        "default": "mdi:solar-panel"
+      },
+      "mppt12_current": {
+        "default": "mdi:solar-panel"
+      },
+      "mppt12_power": {
+        "default": "mdi:solar-power"
+      },
+      "mppt12_voltage": {
+        "default": "mdi:solar-panel"
+      },
+      "mppt1_current": {
+        "default": "mdi:solar-panel"
+      },
+      "mppt1_power": {
+        "default": "mdi:solar-power"
+      },
+      "mppt1_voltage": {
+        "default": "mdi:solar-panel"
+      },
+      "mppt2_current": {
+        "default": "mdi:solar-panel"
+      },
+      "mppt2_power": {
+        "default": "mdi:solar-power"
+      },
+      "mppt2_voltage": {
+        "default": "mdi:solar-panel"
+      },
+      "mppt3_current": {
+        "default": "mdi:solar-panel"
+      },
+      "mppt3_power": {
+        "default": "mdi:solar-power"
+      },
+      "mppt3_voltage": {
+        "default": "mdi:solar-panel"
+      },
+      "mppt4_current": {
+        "default": "mdi:solar-panel"
+      },
+      "mppt4_power": {
+        "default": "mdi:solar-power"
+      },
+      "mppt4_voltage": {
+        "default": "mdi:solar-panel"
+      },
+      "mppt5_current": {
+        "default": "mdi:solar-panel"
+      },
+      "mppt5_power": {
+        "default": "mdi:solar-power"
+      },
+      "mppt5_voltage": {
+        "default": "mdi:solar-panel"
+      },
+      "mppt6_current": {
+        "default": "mdi:solar-panel"
+      },
+      "mppt6_power": {
+        "default": "mdi:solar-power"
+      },
+      "mppt6_voltage": {
+        "default": "mdi:solar-panel"
+      },
+      "mppt7_current": {
+        "default": "mdi:solar-panel"
+      },
+      "mppt7_power": {
+        "default": "mdi:solar-power"
+      },
+      "mppt7_voltage": {
+        "default": "mdi:solar-panel"
+      },
+      "mppt8_current": {
+        "default": "mdi:solar-panel"
+      },
+      "mppt8_power": {
+        "default": "mdi:solar-power"
+      },
+      "mppt8_voltage": {
+        "default": "mdi:solar-panel"
+      },
+      "mppt9_current": {
+        "default": "mdi:solar-panel"
+      },
+      "mppt9_power": {
+        "default": "mdi:solar-power"
+      },
+      "mppt9_voltage": {
+        "default": "mdi:solar-panel"
+      },
+      "nominal_power": {
+        "default": "mdi:flash"
+      },
+      "phase_mode": {
+        "default": "mdi:sine-wave"
+      },
+      "power_limitation": {
+        "default": "mdi:speedometer"
+      },
+      "power_limitation_ratio": {
+        "default": "mdi:speedometer"
+      },
+      "pv_power": {
+        "default": "mdi:solar-power"
+      },
+      "rated_current": {
+        "default": "mdi:current-ac"
+      },
+      "rated_power": {
+        "default": "mdi:flash"
+      },
+      "reserved_soc_for_backup": {
+        "default": "mdi:battery-lock"
+      },
+      "running_state": {
+        "default": "mdi:state-machine"
+      },
+      "self_consumption_today": {
+        "default": "mdi:home-percent"
+      },
+      "session_end": {
+        "default": "mdi:clock-end"
+      },
+      "session_energy": {
+        "default": "mdi:car-electric"
+      },
+      "session_start": {
+        "default": "mdi:clock-start"
+      },
+      "total_battery_charge_energy": {
+        "default": "mdi:battery-arrow-up-outline"
+      },
+      "total_battery_discharge_energy": {
+        "default": "mdi:battery-arrow-down-outline"
+      },
+      "total_direct_consumption_energy": {
+        "default": "mdi:home-lightning-bolt-outline"
+      },
+      "total_energy": {
+        "default": "mdi:car-electric"
+      },
+      "total_grid_export_energy": {
+        "default": "mdi:transmission-tower-export"
+      },
+      "total_grid_import_energy": {
+        "default": "mdi:transmission-tower-import"
+      },
+      "total_pv_energy": {
+        "default": "mdi:solar-power-variant"
+      }
+    }
+  }
+}

@@ -1,0 +1,12 @@
+version: 2
+updates:
+  # Keeps the actions used by the workflows up to date.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+  # Keeps the Home Assistant test packages (requirements_test.txt) up to date.
+  - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: monthly

@@ -1,0 +1,36 @@
+name: Model report
+description: Report a model that works, one that shows wrong values, or one that is not recognised
+labels: [model]
+body:
+  - type: input
+    id: model
+    attributes:
+      label: Model
+      description: As printed on the type plate, and the dongle in use.
+      placeholder: SH8.0RT with WiNet-S
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What do you report?
+      options:
+        - It works (confirmation)
+        - Some values are wrong or missing
+        - The model is not recognised
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostics
+      description: >
+        Device page, menu, "Download diagnostics". Drag the file here. It contains what the
+        device answered, but not its address or serial number.
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Details
+      description: Which values are wrong, and what the iSolarCloud app shows for them.

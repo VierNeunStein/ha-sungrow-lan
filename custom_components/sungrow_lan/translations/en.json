@@ -1,0 +1,590 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Sungrow device",
+        "description": "Which device do you want to add? Everything is read over Modbus TCP on your local network; nothing is ever written to the device.",
+        "menu_options": {
+          "inverter": "Inverter (WiNet-S dongle or LAN port)",
+          "home_manager": "iHomeManager",
+          "wallbox": "Wallbox at its own address"
+        }
+      },
+      "inverter": {
+        "title": "Inverter",
+        "description": "Enter the address of the WiNet-S dongle or of the inverter's LAN port. Hybrid (SH) and string (SG) inverters are recognised by themselves.",
+        "data": {
+          "host": "Host",
+          "port": "Port",
+          "unit_id": "Unit ID",
+          "search_wallbox": "Look for a Sungrow wallbox connected to the inverter"
+        },
+        "data_description": {
+          "host": "IP address or host name, for example 192.168.1.50.",
+          "port": "Modbus TCP port, usually 502.",
+          "unit_id": "Modbus unit (slave) ID of the inverter, usually 1.",
+          "search_wallbox": "Only if a Sungrow wallbox is connected to the inverter; it is then read through the dongle as well (units 3, 2 and 4 are tried)."
+        }
+      },
+      "home_manager": {
+        "title": "iHomeManager",
+        "description": "Enter the address of the iHomeManager. Its Modbus server must be switched on first in the iSolarCloud app (iHomeManager settings, forwarding channel settings, without SSL).",
+        "data": {
+          "host": "Host",
+          "port": "Port",
+          "unit_id": "Unit ID"
+        },
+        "data_description": {
+          "host": "IP address or host name of the iHomeManager.",
+          "port": "502, 503 or 504; each port takes one connection.",
+          "unit_id": "Modbus unit (slave) ID, usually 247."
+        }
+      },
+      "wallbox": {
+        "title": "Wallbox",
+        "description": "Enter the wallbox's own address. A wallbox that is connected to the inverter is better added with the inverter.",
+        "data": {
+          "host": "Host",
+          "port": "Port",
+          "unit_id": "Unit ID",
+          "tls": "Use TLS"
+        },
+        "data_description": {
+          "host": "IP address or host name of the wallbox.",
+          "port": "516 for Modbus inside TLS.",
+          "unit_id": "Modbus unit (slave) ID, usually 248.",
+          "tls": "The wallbox only answers on port 516 with TLS. Its certificate cannot be checked (it is the same on every wallbox)."
+        }
+      },
+      "reconfigure": {
+        "title": "Change the address",
+        "description": "Change the connection of this device. It must still be the same device.",
+        "data": {
+          "host": "Host",
+          "port": "Port",
+          "unit_id": "Unit ID",
+          "tls": "Use TLS"
+        },
+        "data_description": {
+          "host": "IP address or host name.",
+          "port": "Modbus TCP port.",
+          "unit_id": "Modbus unit (slave) ID.",
+          "tls": "Only for a wallbox on port 516."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "No answer from the device: {error}",
+      "device_not_found": "Something answered, but not the expected Sungrow device: {error}",
+      "wallbox_not_found": "No Sungrow wallbox answered behind the inverter. Untick the option to add the inverter alone.",
+      "wallbox_already_configured": "This wallbox is already set up. Untick the option to add the inverter alone.",
+      "unknown": "Unexpected error, see the log."
+    },
+    "abort": {
+      "already_configured": "This device is already set up.",
+      "reconfigure_successful": "The connection was changed.",
+      "wrong_device": "A different device answers at this address."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Options",
+        "data": {
+          "scan_interval": "Update interval (seconds)"
+        },
+        "data_description": {
+          "scan_interval": "How often the devices are read. 10 seconds or more; a WiNet-S dongle does not like faster polling."
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "active_power": {
+        "name": "Inverter AC power"
+      },
+      "apparent_power": {
+        "name": "Apparent power"
+      },
+      "available_current": {
+        "name": "Available current"
+      },
+      "backup_mode": {
+        "name": "Backup mode",
+        "state": {
+          "on": "On",
+          "off": "Off",
+          "other": "Other"
+        }
+      },
+      "battery_capacity": {
+        "name": "Battery capacity"
+      },
+      "battery_charge_power": {
+        "name": "Battery charging power"
+      },
+      "battery_current": {
+        "name": "Battery current"
+      },
+      "battery_discharge_power": {
+        "name": "Battery discharging power"
+      },
+      "battery_forced_command": {
+        "name": "Forced charging command",
+        "state": {
+          "charge": "Charge",
+          "discharge": "Discharge",
+          "stop": "Stop",
+          "other": "Other"
+        }
+      },
+      "battery_forced_power": {
+        "name": "Forced charging power"
+      },
+      "battery_level": {
+        "name": "Battery level"
+      },
+      "battery_max_charge_power": {
+        "name": "Battery max. charging power"
+      },
+      "battery_max_discharge_power": {
+        "name": "Battery max. discharging power"
+      },
+      "battery_power": {
+        "name": "Battery power"
+      },
+      "battery_state_of_health": {
+        "name": "Battery state of health"
+      },
+      "battery_temperature": {
+        "name": "Battery temperature"
+      },
+      "battery_voltage": {
+        "name": "Battery voltage"
+      },
+      "bms_max_charge_current": {
+        "name": "BMS max. charging current"
+      },
+      "bms_max_discharge_current": {
+        "name": "BMS max. discharging current"
+      },
+      "charger_enabled": {
+        "name": "Wallbox enabled",
+        "state": {
+          "on": "On",
+          "off": "Off",
+          "other": "Other"
+        }
+      },
+      "charger_mode": {
+        "name": "Wallbox mode",
+        "state": {
+          "fast": "Fast",
+          "eco": "Eco",
+          "other": "Other"
+        }
+      },
+      "charger_power": {
+        "name": "Wallbox power"
+      },
+      "charger_status": {
+        "name": "Wallbox status",
+        "state": {
+          "idle": "Not plugged in",
+          "standby": "Plugged in",
+          "charging": "Charging",
+          "completed": "Completed",
+          "other": "Other"
+        }
+      },
+      "charging_power": {
+        "name": "Charging power"
+      },
+      "charging_status": {
+        "name": "Charging status",
+        "state": {
+          "idle": "Idle",
+          "standby": "Standby",
+          "charging": "Charging",
+          "suspended_by_charger": "Paused by the wallbox",
+          "suspended_by_vehicle": "Paused by the vehicle",
+          "completed": "Completed",
+          "reserved": "Reserved",
+          "disabled": "Disabled",
+          "fault": "Fault",
+          "other": "Other"
+        }
+      },
+      "connected_devices": {
+        "name": "Connected devices"
+      },
+      "control_pilot_voltage": {
+        "name": "Control pilot voltage"
+      },
+      "current_setting": {
+        "name": "Charging current setting"
+      },
+      "daily_battery_charge_energy": {
+        "name": "Battery charged today"
+      },
+      "daily_battery_discharge_energy": {
+        "name": "Battery discharged today"
+      },
+      "daily_direct_consumption_energy": {
+        "name": "Direct consumption today"
+      },
+      "daily_grid_export_energy": {
+        "name": "Grid export today"
+      },
+      "daily_grid_import_energy": {
+        "name": "Grid import today"
+      },
+      "daily_pv_energy": {
+        "name": "PV generation today"
+      },
+      "devices_in_fault": {
+        "name": "Devices with a fault"
+      },
+      "dsp_firmware": {
+        "name": "DSP firmware"
+      },
+      "ems_mode": {
+        "name": "EMS mode",
+        "state": {
+          "self_consumption": "Self-consumption",
+          "forced": "Forced mode",
+          "external_ems": "External EMS",
+          "vpp": "Virtual power plant",
+          "microgrid": "Microgrid",
+          "ai": "AI",
+          "time_plan": "Time plan",
+          "other": "Other"
+        }
+      },
+      "export_power_limit": {
+        "name": "Export power limit"
+      },
+      "export_power_limitation": {
+        "name": "Export limitation",
+        "state": {
+          "on": "On",
+          "off": "Off",
+          "other": "Other"
+        }
+      },
+      "feed_in_limit": {
+        "name": "Feed-in limit"
+      },
+      "feed_in_limitation": {
+        "name": "Feed-in limitation",
+        "state": {
+          "on": "On",
+          "off": "Off",
+          "other": "Other"
+        }
+      },
+      "feed_in_limitation_ratio": {
+        "name": "Feed-in limitation ratio"
+      },
+      "grid_draw_permitted": {
+        "name": "Grid draw permitted",
+        "state": {
+          "on": "On",
+          "off": "Off",
+          "other": "Other"
+        }
+      },
+      "grid_export_power": {
+        "name": "Grid export power"
+      },
+      "grid_frequency": {
+        "name": "Grid frequency"
+      },
+      "grid_import_power": {
+        "name": "Grid import power"
+      },
+      "grid_phase_a_power": {
+        "name": "Grid power phase A"
+      },
+      "grid_phase_b_power": {
+        "name": "Grid power phase B"
+      },
+      "grid_phase_c_power": {
+        "name": "Grid power phase C"
+      },
+      "grid_power": {
+        "name": "Grid power"
+      },
+      "inverter_power": {
+        "name": "Inverter power"
+      },
+      "inverter_temperature": {
+        "name": "Inverter temperature"
+      },
+      "load_power": {
+        "name": "House load"
+      },
+      "max_charging_power": {
+        "name": "Max. charging power"
+      },
+      "max_soc": {
+        "name": "Max. state of charge"
+      },
+      "min_charging_power": {
+        "name": "Min. charging power"
+      },
+      "min_soc": {
+        "name": "Min. state of charge"
+      },
+      "mppt10_current": {
+        "name": "MPPT 10 current"
+      },
+      "mppt10_power": {
+        "name": "MPPT 10 power"
+      },
+      "mppt10_voltage": {
+        "name": "MPPT 10 voltage"
+      },
+      "mppt11_current": {
+        "name": "MPPT 11 current"
+      },
+      "mppt11_power": {
+        "name": "MPPT 11 power"
+      },
+      "mppt11_voltage": {
+        "name": "MPPT 11 voltage"
+      },
+      "mppt12_current": {
+        "name": "MPPT 12 current"
+      },
+      "mppt12_power": {
+        "name": "MPPT 12 power"
+      },
+      "mppt12_voltage": {
+        "name": "MPPT 12 voltage"
+      },
+      "mppt1_current": {
+        "name": "MPPT 1 current"
+      },
+      "mppt1_power": {
+        "name": "MPPT 1 power"
+      },
+      "mppt1_voltage": {
+        "name": "MPPT 1 voltage"
+      },
+      "mppt2_current": {
+        "name": "MPPT 2 current"
+      },
+      "mppt2_power": {
+        "name": "MPPT 2 power"
+      },
+      "mppt2_voltage": {
+        "name": "MPPT 2 voltage"
+      },
+      "mppt3_current": {
+        "name": "MPPT 3 current"
+      },
+      "mppt3_power": {
+        "name": "MPPT 3 power"
+      },
+      "mppt3_voltage": {
+        "name": "MPPT 3 voltage"
+      },
+      "mppt4_current": {
+        "name": "MPPT 4 current"
+      },
+      "mppt4_power": {
+        "name": "MPPT 4 power"
+      },
+      "mppt4_voltage": {
+        "name": "MPPT 4 voltage"
+      },
+      "mppt5_current": {
+        "name": "MPPT 5 current"
+      },
+      "mppt5_power": {
+        "name": "MPPT 5 power"
+      },
+      "mppt5_voltage": {
+        "name": "MPPT 5 voltage"
+      },
+      "mppt6_current": {
+        "name": "MPPT 6 current"
+      },
+      "mppt6_power": {
+        "name": "MPPT 6 power"
+      },
+      "mppt6_voltage": {
+        "name": "MPPT 6 voltage"
+      },
+      "mppt7_current": {
+        "name": "MPPT 7 current"
+      },
+      "mppt7_power": {
+        "name": "MPPT 7 power"
+      },
+      "mppt7_voltage": {
+        "name": "MPPT 7 voltage"
+      },
+      "mppt8_current": {
+        "name": "MPPT 8 current"
+      },
+      "mppt8_power": {
+        "name": "MPPT 8 power"
+      },
+      "mppt8_voltage": {
+        "name": "MPPT 8 voltage"
+      },
+      "mppt9_current": {
+        "name": "MPPT 9 current"
+      },
+      "mppt9_power": {
+        "name": "MPPT 9 power"
+      },
+      "mppt9_voltage": {
+        "name": "MPPT 9 voltage"
+      },
+      "nominal_power": {
+        "name": "Nominal power"
+      },
+      "phase_a_current": {
+        "name": "Current phase A"
+      },
+      "phase_a_voltage": {
+        "name": "Voltage phase A"
+      },
+      "phase_b_current": {
+        "name": "Current phase B"
+      },
+      "phase_b_voltage": {
+        "name": "Voltage phase B"
+      },
+      "phase_c_current": {
+        "name": "Current phase C"
+      },
+      "phase_c_voltage": {
+        "name": "Voltage phase C"
+      },
+      "phase_mode": {
+        "name": "Phase mode",
+        "state": {
+          "three_phase": "Three-phase",
+          "single_phase": "Single-phase",
+          "other": "Other"
+        }
+      },
+      "power_factor": {
+        "name": "Power factor"
+      },
+      "power_limitation": {
+        "name": "Power limitation",
+        "state": {
+          "on": "On",
+          "off": "Off",
+          "other": "Other"
+        }
+      },
+      "power_limitation_ratio": {
+        "name": "Power limitation ratio"
+      },
+      "pv_power": {
+        "name": "PV power"
+      },
+      "rated_current": {
+        "name": "Rated current"
+      },
+      "rated_power": {
+        "name": "Rated power"
+      },
+      "reactive_power": {
+        "name": "Reactive power"
+      },
+      "reserved_soc_for_backup": {
+        "name": "Backup reserve"
+      },
+      "running_state": {
+        "name": "Running state",
+        "state": {
+          "running": "Running",
+          "stop": "Stopped",
+          "key_stop": "Stopped by key",
+          "emergency_stop": "Emergency stop",
+          "standby": "Standby",
+          "initial_standby": "Initial standby",
+          "microgrid": "Microgrid",
+          "starting": "Starting",
+          "off_grid_charge": "Off-grid charging",
+          "derating": "Derating",
+          "fault": "Fault",
+          "update_failed": "Update failed",
+          "maintenance": "Maintenance",
+          "forced_mode": "Forced mode",
+          "off_grid": "Off-grid",
+          "uninitialized": "Not initialized",
+          "afci_self_test": "AFCI self-test",
+          "station_building": "Station building",
+          "safe_mode": "Safe mode",
+          "open_loop": "Open loop",
+          "communication_fault": "Communication fault",
+          "restarting": "Restarting",
+          "external_ems": "External EMS",
+          "emergency_charging": "Emergency charging",
+          "dispatch": "Dispatch",
+          "warning": "Running with warning",
+          "other": "Other"
+        }
+      },
+      "self_consumption_today": {
+        "name": "Self-consumption today"
+      },
+      "session_end": {
+        "name": "Charging session end"
+      },
+      "session_energy": {
+        "name": "Charging session energy"
+      },
+      "session_start": {
+        "name": "Charging session start"
+      },
+      "total_battery_charge_energy": {
+        "name": "Battery charged total"
+      },
+      "total_battery_discharge_energy": {
+        "name": "Battery discharged total"
+      },
+      "total_direct_consumption_energy": {
+        "name": "Direct consumption total"
+      },
+      "total_energy": {
+        "name": "Charged energy total"
+      },
+      "total_grid_export_energy": {
+        "name": "Grid export total"
+      },
+      "total_grid_import_energy": {
+        "name": "Grid import total"
+      },
+      "total_pv_energy": {
+        "name": "PV generation total"
+      },
+      "total_running_time": {
+        "name": "Total running time"
+      }
+    }
+  },
+  "exceptions": {
+    "cannot_connect": {
+      "message": "No answer from the device: {error}"
+    },
+    "device_not_found": {
+      "message": "The expected Sungrow device did not answer: {error}"
+    },
+    "wrong_device": {
+      "message": "A different device answers at {host}. Change the address in the integration's settings."
+    },
+    "waiting": {
+      "message": "Waiting {seconds} seconds before the next attempt, so the device can accept a new connection."
+    }
+  }
+}

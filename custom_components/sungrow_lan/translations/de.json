@@ -1,0 +1,590 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Sungrow-Gerät",
+        "description": "Welches Gerät möchtest du hinzufügen? Alles wird per Modbus TCP im lokalen Netz gelesen; es wird nie etwas auf das Gerät geschrieben.",
+        "menu_options": {
+          "inverter": "Wechselrichter (WiNet-S-Dongle oder LAN-Anschluss)",
+          "home_manager": "iHomeManager",
+          "wallbox": "Wallbox unter eigener Adresse"
+        }
+      },
+      "inverter": {
+        "title": "Wechselrichter",
+        "description": "Gib die Adresse des WiNet-S-Dongles oder des LAN-Anschlusses des Wechselrichters ein. Hybrid- (SH) und String-Wechselrichter (SG) werden selbst erkannt.",
+        "data": {
+          "host": "Host",
+          "port": "Port",
+          "unit_id": "Unit-ID",
+          "search_wallbox": "Nach einer Sungrow-Wallbox am Wechselrichter suchen"
+        },
+        "data_description": {
+          "host": "IP-Adresse oder Hostname, zum Beispiel 192.168.1.50.",
+          "port": "Modbus-TCP-Port, meistens 502.",
+          "unit_id": "Modbus-Unit-ID (Slave-ID) des Wechselrichters, meistens 1.",
+          "search_wallbox": "Nur wenn eine Sungrow-Wallbox am Wechselrichter angeschlossen ist; sie wird dann ebenfalls über den Dongle gelesen (Units 3, 2 und 4 werden probiert)."
+        }
+      },
+      "home_manager": {
+        "title": "iHomeManager",
+        "description": "Gib die Adresse des iHomeManagers ein. Sein Modbus-Server muss vorher in der iSolarCloud-App eingeschaltet werden (iHomeManager-Einstellungen, Weiterleitungskanal-Einstellungen, ohne SSL).",
+        "data": {
+          "host": "Host",
+          "port": "Port",
+          "unit_id": "Unit-ID"
+        },
+        "data_description": {
+          "host": "IP-Adresse oder Hostname des iHomeManagers.",
+          "port": "502, 503 oder 504; jeder Port nimmt eine Verbindung an.",
+          "unit_id": "Modbus-Unit-ID (Slave-ID), meistens 247."
+        }
+      },
+      "wallbox": {
+        "title": "Wallbox",
+        "description": "Gib die eigene Adresse der Wallbox ein. Eine Wallbox, die am Wechselrichter angeschlossen ist, fügst du besser zusammen mit dem Wechselrichter hinzu.",
+        "data": {
+          "host": "Host",
+          "port": "Port",
+          "unit_id": "Unit-ID",
+          "tls": "TLS verwenden"
+        },
+        "data_description": {
+          "host": "IP-Adresse oder Hostname der Wallbox.",
+          "port": "516 für Modbus in TLS.",
+          "unit_id": "Modbus-Unit-ID (Slave-ID), meistens 248.",
+          "tls": "Die Wallbox antwortet auf Port 516 nur mit TLS. Ihr Zertifikat lässt sich nicht prüfen (es ist auf jeder Wallbox gleich)."
+        }
+      },
+      "reconfigure": {
+        "title": "Adresse ändern",
+        "description": "Ändere die Verbindung zu diesem Gerät. Es muss weiterhin dasselbe Gerät sein.",
+        "data": {
+          "host": "Host",
+          "port": "Port",
+          "unit_id": "Unit-ID",
+          "tls": "TLS verwenden"
+        },
+        "data_description": {
+          "host": "IP-Adresse oder Hostname.",
+          "port": "Modbus-TCP-Port.",
+          "unit_id": "Modbus-Unit-ID (Slave-ID).",
+          "tls": "Nur für eine Wallbox auf Port 516."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Keine Antwort vom Gerät: {error}",
+      "device_not_found": "Es hat etwas geantwortet, aber nicht das erwartete Sungrow-Gerät: {error}",
+      "wallbox_not_found": "Hinter dem Wechselrichter hat keine Sungrow-Wallbox geantwortet. Nimm den Haken weg, um nur den Wechselrichter hinzuzufügen.",
+      "wallbox_already_configured": "Diese Wallbox ist schon eingerichtet. Nimm den Haken weg, um nur den Wechselrichter hinzuzufügen.",
+      "unknown": "Unerwarteter Fehler, siehe Protokoll."
+    },
+    "abort": {
+      "already_configured": "Dieses Gerät ist schon eingerichtet.",
+      "reconfigure_successful": "Die Verbindung wurde geändert.",
+      "wrong_device": "Unter dieser Adresse antwortet ein anderes Gerät."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Optionen",
+        "data": {
+          "scan_interval": "Abfrageintervall (Sekunden)"
+        },
+        "data_description": {
+          "scan_interval": "Wie oft die Geräte gelesen werden. 10 Sekunden oder mehr; ein WiNet-S-Dongle mag keine schnellere Abfrage."
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "active_power": {
+        "name": "Wechselrichter-AC-Leistung"
+      },
+      "apparent_power": {
+        "name": "Scheinleistung"
+      },
+      "available_current": {
+        "name": "Verfügbarer Strom"
+      },
+      "backup_mode": {
+        "name": "Notstrommodus",
+        "state": {
+          "on": "Ein",
+          "off": "Aus",
+          "other": "Anderer Wert"
+        }
+      },
+      "battery_capacity": {
+        "name": "Batteriekapazität"
+      },
+      "battery_charge_power": {
+        "name": "Batterie-Ladeleistung"
+      },
+      "battery_current": {
+        "name": "Batteriestrom"
+      },
+      "battery_discharge_power": {
+        "name": "Batterie-Entladeleistung"
+      },
+      "battery_forced_command": {
+        "name": "Zwangsladung: Befehl",
+        "state": {
+          "charge": "Laden",
+          "discharge": "Entladen",
+          "stop": "Stopp",
+          "other": "Anderer Wert"
+        }
+      },
+      "battery_forced_power": {
+        "name": "Zwangsladung: Leistung"
+      },
+      "battery_level": {
+        "name": "Batterieladestand"
+      },
+      "battery_max_charge_power": {
+        "name": "Batterie max. Ladeleistung"
+      },
+      "battery_max_discharge_power": {
+        "name": "Batterie max. Entladeleistung"
+      },
+      "battery_power": {
+        "name": "Batterieleistung"
+      },
+      "battery_state_of_health": {
+        "name": "Batterie-Gesundheitszustand"
+      },
+      "battery_temperature": {
+        "name": "Batterietemperatur"
+      },
+      "battery_voltage": {
+        "name": "Batteriespannung"
+      },
+      "bms_max_charge_current": {
+        "name": "BMS max. Ladestrom"
+      },
+      "bms_max_discharge_current": {
+        "name": "BMS max. Entladestrom"
+      },
+      "charger_enabled": {
+        "name": "Wallbox freigegeben",
+        "state": {
+          "on": "Ein",
+          "off": "Aus",
+          "other": "Anderer Wert"
+        }
+      },
+      "charger_mode": {
+        "name": "Wallbox-Modus",
+        "state": {
+          "fast": "Schnell",
+          "eco": "Eco",
+          "other": "Anderer Wert"
+        }
+      },
+      "charger_power": {
+        "name": "Wallbox-Leistung"
+      },
+      "charger_status": {
+        "name": "Wallbox-Status",
+        "state": {
+          "idle": "Nicht eingesteckt",
+          "standby": "Eingesteckt",
+          "charging": "Lädt",
+          "completed": "Abgeschlossen",
+          "other": "Anderer Wert"
+        }
+      },
+      "charging_power": {
+        "name": "Ladeleistung"
+      },
+      "charging_status": {
+        "name": "Ladestatus",
+        "state": {
+          "idle": "Bereit",
+          "standby": "Standby",
+          "charging": "Lädt",
+          "suspended_by_charger": "Pausiert durch die Wallbox",
+          "suspended_by_vehicle": "Pausiert durch das Fahrzeug",
+          "completed": "Abgeschlossen",
+          "reserved": "Reserviert",
+          "disabled": "Deaktiviert",
+          "fault": "Fehler",
+          "other": "Anderer Wert"
+        }
+      },
+      "connected_devices": {
+        "name": "Verbundene Geräte"
+      },
+      "control_pilot_voltage": {
+        "name": "CP-Signalspannung"
+      },
+      "current_setting": {
+        "name": "Eingestellter Ladestrom"
+      },
+      "daily_battery_charge_energy": {
+        "name": "Batterie heute geladen"
+      },
+      "daily_battery_discharge_energy": {
+        "name": "Batterie heute entladen"
+      },
+      "daily_direct_consumption_energy": {
+        "name": "Direktverbrauch heute"
+      },
+      "daily_grid_export_energy": {
+        "name": "Netzeinspeisung heute"
+      },
+      "daily_grid_import_energy": {
+        "name": "Netzbezug heute"
+      },
+      "daily_pv_energy": {
+        "name": "PV-Erzeugung heute"
+      },
+      "devices_in_fault": {
+        "name": "Geräte mit Fehler"
+      },
+      "dsp_firmware": {
+        "name": "DSP-Firmware"
+      },
+      "ems_mode": {
+        "name": "EMS-Modus",
+        "state": {
+          "self_consumption": "Eigenverbrauch",
+          "forced": "Zwangsmodus",
+          "external_ems": "Externes EMS",
+          "vpp": "Virtuelles Kraftwerk",
+          "microgrid": "Microgrid",
+          "ai": "KI",
+          "time_plan": "Zeitplan",
+          "other": "Anderer Wert"
+        }
+      },
+      "export_power_limit": {
+        "name": "Einspeisegrenze"
+      },
+      "export_power_limitation": {
+        "name": "Einspeisebegrenzung",
+        "state": {
+          "on": "Ein",
+          "off": "Aus",
+          "other": "Anderer Wert"
+        }
+      },
+      "feed_in_limit": {
+        "name": "Einspeisegrenze"
+      },
+      "feed_in_limitation": {
+        "name": "Einspeisebegrenzung",
+        "state": {
+          "on": "Ein",
+          "off": "Aus",
+          "other": "Anderer Wert"
+        }
+      },
+      "feed_in_limitation_ratio": {
+        "name": "Einspeisebegrenzung in Prozent"
+      },
+      "grid_draw_permitted": {
+        "name": "Netzbezug erlaubt",
+        "state": {
+          "on": "Ein",
+          "off": "Aus",
+          "other": "Anderer Wert"
+        }
+      },
+      "grid_export_power": {
+        "name": "Einspeiseleistung"
+      },
+      "grid_frequency": {
+        "name": "Netzfrequenz"
+      },
+      "grid_import_power": {
+        "name": "Netzbezugsleistung"
+      },
+      "grid_phase_a_power": {
+        "name": "Netzleistung Phase A"
+      },
+      "grid_phase_b_power": {
+        "name": "Netzleistung Phase B"
+      },
+      "grid_phase_c_power": {
+        "name": "Netzleistung Phase C"
+      },
+      "grid_power": {
+        "name": "Netzleistung"
+      },
+      "inverter_power": {
+        "name": "Wechselrichterleistung"
+      },
+      "inverter_temperature": {
+        "name": "Wechselrichtertemperatur"
+      },
+      "load_power": {
+        "name": "Hausverbrauch"
+      },
+      "max_charging_power": {
+        "name": "Max. Ladeleistung"
+      },
+      "max_soc": {
+        "name": "Max. Ladestand"
+      },
+      "min_charging_power": {
+        "name": "Min. Ladeleistung"
+      },
+      "min_soc": {
+        "name": "Min. Ladestand"
+      },
+      "mppt10_current": {
+        "name": "MPPT 10 Strom"
+      },
+      "mppt10_power": {
+        "name": "MPPT 10 Leistung"
+      },
+      "mppt10_voltage": {
+        "name": "MPPT 10 Spannung"
+      },
+      "mppt11_current": {
+        "name": "MPPT 11 Strom"
+      },
+      "mppt11_power": {
+        "name": "MPPT 11 Leistung"
+      },
+      "mppt11_voltage": {
+        "name": "MPPT 11 Spannung"
+      },
+      "mppt12_current": {
+        "name": "MPPT 12 Strom"
+      },
+      "mppt12_power": {
+        "name": "MPPT 12 Leistung"
+      },
+      "mppt12_voltage": {
+        "name": "MPPT 12 Spannung"
+      },
+      "mppt1_current": {
+        "name": "MPPT 1 Strom"
+      },
+      "mppt1_power": {
+        "name": "MPPT 1 Leistung"
+      },
+      "mppt1_voltage": {
+        "name": "MPPT 1 Spannung"
+      },
+      "mppt2_current": {
+        "name": "MPPT 2 Strom"
+      },
+      "mppt2_power": {
+        "name": "MPPT 2 Leistung"
+      },
+      "mppt2_voltage": {
+        "name": "MPPT 2 Spannung"
+      },
+      "mppt3_current": {
+        "name": "MPPT 3 Strom"
+      },
+      "mppt3_power": {
+        "name": "MPPT 3 Leistung"
+      },
+      "mppt3_voltage": {
+        "name": "MPPT 3 Spannung"
+      },
+      "mppt4_current": {
+        "name": "MPPT 4 Strom"
+      },
+      "mppt4_power": {
+        "name": "MPPT 4 Leistung"
+      },
+      "mppt4_voltage": {
+        "name": "MPPT 4 Spannung"
+      },
+      "mppt5_current": {
+        "name": "MPPT 5 Strom"
+      },
+      "mppt5_power": {
+        "name": "MPPT 5 Leistung"
+      },
+      "mppt5_voltage": {
+        "name": "MPPT 5 Spannung"
+      },
+      "mppt6_current": {
+        "name": "MPPT 6 Strom"
+      },
+      "mppt6_power": {
+        "name": "MPPT 6 Leistung"
+      },
+      "mppt6_voltage": {
+        "name": "MPPT 6 Spannung"
+      },
+      "mppt7_current": {
+        "name": "MPPT 7 Strom"
+      },
+      "mppt7_power": {
+        "name": "MPPT 7 Leistung"
+      },
+      "mppt7_voltage": {
+        "name": "MPPT 7 Spannung"
+      },
+      "mppt8_current": {
+        "name": "MPPT 8 Strom"
+      },
+      "mppt8_power": {
+        "name": "MPPT 8 Leistung"
+      },
+      "mppt8_voltage": {
+        "name": "MPPT 8 Spannung"
+      },
+      "mppt9_current": {
+        "name": "MPPT 9 Strom"
+      },
+      "mppt9_power": {
+        "name": "MPPT 9 Leistung"
+      },
+      "mppt9_voltage": {
+        "name": "MPPT 9 Spannung"
+      },
+      "nominal_power": {
+        "name": "Nennleistung"
+      },
+      "phase_a_current": {
+        "name": "Strom Phase A"
+      },
+      "phase_a_voltage": {
+        "name": "Spannung Phase A"
+      },
+      "phase_b_current": {
+        "name": "Strom Phase B"
+      },
+      "phase_b_voltage": {
+        "name": "Spannung Phase B"
+      },
+      "phase_c_current": {
+        "name": "Strom Phase C"
+      },
+      "phase_c_voltage": {
+        "name": "Spannung Phase C"
+      },
+      "phase_mode": {
+        "name": "Phasenmodus",
+        "state": {
+          "three_phase": "Dreiphasig",
+          "single_phase": "Einphasig",
+          "other": "Anderer Wert"
+        }
+      },
+      "power_factor": {
+        "name": "Leistungsfaktor"
+      },
+      "power_limitation": {
+        "name": "Leistungsbegrenzung",
+        "state": {
+          "on": "Ein",
+          "off": "Aus",
+          "other": "Anderer Wert"
+        }
+      },
+      "power_limitation_ratio": {
+        "name": "Leistungsbegrenzung in Prozent"
+      },
+      "pv_power": {
+        "name": "PV-Leistung"
+      },
+      "rated_current": {
+        "name": "Nennstrom"
+      },
+      "rated_power": {
+        "name": "Nennleistung"
+      },
+      "reactive_power": {
+        "name": "Blindleistung"
+      },
+      "reserved_soc_for_backup": {
+        "name": "Notstrom-Reserve"
+      },
+      "running_state": {
+        "name": "Betriebszustand",
+        "state": {
+          "running": "In Betrieb",
+          "stop": "Gestoppt",
+          "key_stop": "Per Taste gestoppt",
+          "emergency_stop": "Not-Aus",
+          "standby": "Standby",
+          "initial_standby": "Erst-Standby",
+          "microgrid": "Microgrid",
+          "starting": "Startet",
+          "off_grid_charge": "Laden im Inselbetrieb",
+          "derating": "Leistungsreduziert",
+          "fault": "Fehler",
+          "update_failed": "Update fehlgeschlagen",
+          "maintenance": "Wartung",
+          "forced_mode": "Zwangsmodus",
+          "off_grid": "Inselbetrieb",
+          "uninitialized": "Nicht initialisiert",
+          "afci_self_test": "AFCI-Selbsttest",
+          "station_building": "Anlagenaufbau",
+          "safe_mode": "Sicherer Modus",
+          "open_loop": "Offener Regelkreis",
+          "communication_fault": "Kommunikationsfehler",
+          "restarting": "Neustart",
+          "external_ems": "Externes EMS",
+          "emergency_charging": "Notladung",
+          "dispatch": "Dispatch-Betrieb",
+          "warning": "Betrieb mit Warnung",
+          "other": "Anderer Wert"
+        }
+      },
+      "self_consumption_today": {
+        "name": "Eigenverbrauchsquote heute"
+      },
+      "session_end": {
+        "name": "Ende des Ladevorgangs"
+      },
+      "session_energy": {
+        "name": "Energie des Ladevorgangs"
+      },
+      "session_start": {
+        "name": "Beginn des Ladevorgangs"
+      },
+      "total_battery_charge_energy": {
+        "name": "Batterie geladen gesamt"
+      },
+      "total_battery_discharge_energy": {
+        "name": "Batterie entladen gesamt"
+      },
+      "total_direct_consumption_energy": {
+        "name": "Direktverbrauch gesamt"
+      },
+      "total_energy": {
+        "name": "Geladene Energie gesamt"
+      },
+      "total_grid_export_energy": {
+        "name": "Netzeinspeisung gesamt"
+      },
+      "total_grid_import_energy": {
+        "name": "Netzbezug gesamt"
+      },
+      "total_pv_energy": {
+        "name": "PV-Erzeugung gesamt"
+      },
+      "total_running_time": {
+        "name": "Gesamtbetriebszeit"
+      }
+    }
+  },
+  "exceptions": {
+    "cannot_connect": {
+      "message": "Keine Antwort vom Gerät: {error}"
+    },
+    "device_not_found": {
+      "message": "Das erwartete Sungrow-Gerät hat nicht geantwortet: {error}"
+    },
+    "wrong_device": {
+      "message": "Unter {host} antwortet ein anderes Gerät. Ändere die Adresse in den Einstellungen der Integration."
+    },
+    "waiting": {
+      "message": "Warte {seconds} Sekunden bis zum nächsten Versuch, damit das Gerät eine neue Verbindung annimmt."
+    }
+  }
+}

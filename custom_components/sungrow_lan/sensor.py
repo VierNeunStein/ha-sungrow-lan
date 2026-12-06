@@ -1,0 +1,108 @@
+"""Sensors for Sungrow LAN: every value is read-only."""
+
+from __future__ import annotations
+
+from datetime import UTC, datetime
+from typing import Any
+
+from homeassistant.components.sensor import (
+    RestoreSensor,
+    SensorDeviceClass,
+    SensorEntity,
+    SensorEntityDescription,
+    SensorStateClass,
+)
+from homeassistant.const import EntityCategory
+from homeassistant.core import HomeAssistant
+from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
+from homeassistant.util import dt as dt_util
+
+from .coordinator import SungrowConfigEntry, SungrowCoordinator
+from .device import SungrowDevice
+from .entity import SungrowEntity
+from .registers import Field
+
+# Values come from the coordinator; nothing is sent to the device.
+PARALLEL_UPDATES = 0
+
+
+def describe(field: Field) -> SensorEntityDescription:
+    """Return the entity description of a value."""
+    return SensorEntityDescription(
+        key=field.key,
+        translation_key=field.key,
+        native_unit_of_measurement=field.unit,
+        device_class=SensorDeviceClass(field.device_class) if field.device_class else None,
+        state_class=SensorStateClass(field.state_class) if field.state_class else None,
+        suggested_display_precision=field.precision,
+        suggested_unit_of_measurement=field.suggested_unit,
+        entity_category=EntityCategory.DIAGNOSTIC if field.diagnostic else None,
+        entity_registry_enabled_default=field.enabled,
+        options=list(field.options) if field.options else None,
+    )
+
+
+def wanted(device: SungrowDevice, field: Field) -> bool:
+    """Return True if the device should get an entity for ``field``."""
+    return field.entity and field.key not in device.refused and field.requires <= device.capabilities
+
+
+async def async_setup_entry(
+    hass: HomeAssistant,
+    entry: SungrowConfigEntry,
+    async_add_entities: AddConfigEntryEntitiesCallback,
+) -> None:
+    """Add a sensor for every value the devices have."""
+    coordinator = entry.runtime_data
+    entities: list[SungrowSensor] = []
+    for slot, device in coordinator.devices.items():
+        for field in device.profile.fields:
+            if not wanted(device, field):
+                continue
+            sensor_class = SungrowCounterSensor if field.counter else SungrowSensor
+            entities.append(sensor_class(coordinator, slot, field))
+    async_add_entities(entities)
+
+
+def local_timestamp(seconds: int) -> datetime | None:
+    """Turn seconds since 1970 counted in local time (as the wallbox counts) into a time."""
+    try:
+        naive = datetime.fromtimestamp(seconds, UTC).replace(tzinfo=None)
+    except (OverflowError, OSError, ValueError):
+        return None
+    return naive.replace(tzinfo=dt_util.get_default_time_zone())
+
+
+class SungrowSensor(SungrowEntity, SensorEntity):
+    """A value of a Sungrow device."""
+
+    def __init__(self, coordinator: SungrowCoordinator, slot: str, field: Field) -> None:
+        """Set up the sensor."""
+        super().__init__(coordinator, slot, field)
+        self.entity_description = describe(field)
+
+    @property
+    def native_value(self) -> Any:
+        """Return the value."""
+        value = (self.coordinator.data or {}).get(self.slot, {}).get(self.field.key)
+        if value is not None and self.field.local_timestamp:
+            return local_timestamp(value)
+        return value
+
+
+class SungrowCounterSensor(SungrowSensor, RestoreSensor):
+    """An energy counter; its last value survives a restart to guard the next reading."""
+
+    async def async_added_to_hass(self) -> None:
+        """Give the counter guard the value from before the restart."""
+        await super().async_added_to_hass()
+        last = await self.async_get_last_sensor_data()
+        if last is None or last.native_value is None or last.native_unit_of_measurement != self.field.unit:
+            return
+        try:
+            value = float(last.native_value)
+        except (TypeError, ValueError):
+            return
+        state = await self.async_get_last_state()
+        day = dt_util.as_local(state.last_updated).date() if state is not None else None
+        self.sungrow_device.seed_counter(self.field.key, value, day)
