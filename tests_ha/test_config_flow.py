@@ -177,6 +177,12 @@ async def test_home_manager(hass: HomeAssistant, network: FakeNetwork, no_setup:
     assert result["reason"] == "already_configured"
 
 
+async def test_home_manager_form_suggests_an_unencrypted_port(hass: HomeAssistant, no_setup: None) -> None:
+    """Port 502 of an iHomeManager is often encrypted, so the form starts at 503."""
+    result = await _start(hass, "home_manager")
+    assert result["data_schema"]({CONF_HOST: HOST}) == {CONF_HOST: HOST, CONF_PORT: 503, CONF_UNIT_ID: 247}
+
+
 async def test_home_manager_answers_something_else(hass: HomeAssistant, network: FakeNetwork, no_setup: None) -> None:
     """An inverter at the address given for the iHomeManager is not taken for one."""
     network.add(HOST, PORT, 247, devices.hybrid())

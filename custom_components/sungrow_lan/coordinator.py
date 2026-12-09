@@ -23,6 +23,7 @@ from .const import (
     DEFAULT_SCAN_INTERVAL,
     DOMAIN,
     REQUEST_DELAY,
+    REQUEST_DELAYS,
     REQUEST_TIMEOUT,
     RETRY_BACKOFF,
     SLOT_MAIN,
@@ -37,8 +38,8 @@ _LOGGER = logging.getLogger(__name__)
 type SungrowConfigEntry = ConfigEntry[SungrowCoordinator]
 
 
-def create_client(host: str, port: int, tls: bool = False) -> ReadOnlyModbusClient:
-    """Return a read-only Modbus client.
+def create_client(host: str, port: int, tls: bool = False, device_type: str = "") -> ReadOnlyModbusClient:
+    """Return a read-only Modbus client, paced for the kind of device.
 
     The wallbox's TLS port uses a certificate that is the same on every
     device, so it cannot be verified; TLS there only hides the traffic.
@@ -48,7 +49,7 @@ def create_client(host: str, port: int, tls: bool = False) -> ReadOnlyModbusClie
         port,
         timeout=REQUEST_TIMEOUT,
         connect_timeout=CONNECT_TIMEOUT,
-        request_delay=REQUEST_DELAY,
+        request_delay=REQUEST_DELAYS.get(device_type, REQUEST_DELAY),
         ssl_context=get_default_no_verify_context() if tls else None,
     )
 

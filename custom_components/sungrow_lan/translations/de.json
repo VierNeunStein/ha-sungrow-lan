@@ -28,7 +28,7 @@
       },
       "home_manager": {
         "title": "iHomeManager",
-        "description": "Gib die Adresse des iHomeManagers ein. Sein Modbus-Server muss vorher eingeschaltet sein (iHomeManager-Einstellungen, Weiterleitungskanal, ohne SSL). Das geht nur mit einer Installateur-Berechtigung in der iSolarCloud-App, meist muss es also dein Installateur einschalten.",
+        "description": "Gib die Adresse des iHomeManagers ein. Sein Modbus-Server muss vorher eingeschaltet sein; das geht nur mit einer Installateur-Berechtigung in der iSolarCloud-App, meist muss es also dein Installateur machen. Port 502 ist oft verschlüsselt (SSL), weil der iHomeManager darüber mit dem Wechselrichter spricht: Lass dir einen unverschlüsselten Port freischalten, meist 503 oder 504, und trag diesen ein.",
         "data": {
           "host": "Host",
           "port": "Port",
@@ -36,7 +36,7 @@
         },
         "data_description": {
           "host": "IP-Adresse oder Hostname des iHomeManagers.",
-          "port": "502, 503 oder 504; jeder Port nimmt eine Verbindung an.",
+          "port": "Ein unverschlüsselter Port, meist 503 oder 504. Jeder Port nimmt nur eine Verbindung an.",
           "unit_id": "Modbus-Unit-ID (Slave-ID), meistens 247."
         }
       },
@@ -185,6 +185,10 @@
         "state": {
           "fast": "Schnell",
           "eco": "Eco",
+          "fast_charging": "Schnellladen",
+          "eco_fast": "ECO & Schnellladen",
+          "eco_economic": "ECO & sparsames Laden",
+          "time_plan": "Zeitplan",
           "other": "Anderer Wert"
         }
       },

@@ -28,7 +28,7 @@
       },
       "home_manager": {
         "title": "iHomeManager",
-        "description": "Enter the address of the iHomeManager. Its Modbus server must be switched on first (iHomeManager settings, forwarding channel, without SSL). This setting needs installer access in the iSolarCloud app, so usually your installer has to switch it on.",
+        "description": "Enter the address of the iHomeManager. Its Modbus server must be switched on first; this needs installer access in the iSolarCloud app, so usually your installer has to do it. Port 502 is often encrypted (SSL), because the iHomeManager uses it for its link to the inverter: ask for an unencrypted port, usually 503 or 504, and enter that one.",
         "data": {
           "host": "Host",
           "port": "Port",
@@ -36,7 +36,7 @@
         },
         "data_description": {
           "host": "IP address or host name of the iHomeManager.",
-          "port": "502, 503 or 504; each port takes one connection.",
+          "port": "An unencrypted port, usually 503 or 504. Each port takes only one connection.",
           "unit_id": "Modbus unit (slave) ID, usually 247."
         }
       },
@@ -185,6 +185,10 @@
         "state": {
           "fast": "Fast",
           "eco": "Eco",
+          "fast_charging": "Fast charging",
+          "eco_fast": "ECO & fast charging",
+          "eco_economic": "ECO & economic charging",
+          "time_plan": "Time plan",
           "other": "Other"
         }
       },

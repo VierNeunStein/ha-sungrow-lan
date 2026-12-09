@@ -1,9 +1,11 @@
 """Sungrow iHomeManager (energy manager with its own grid meter).
 
-Modbus TCP on port 502, 503 or 504 (one connection per port), unit 247. The
-Modbus server must be switched on in the iSolarCloud app first. When an
-iHomeManager owns the grid meter, the inverter no longer knows the grid power,
-import, export or house load: this is where they come from.
+Modbus TCP, unit 247. The Modbus server must be switched on first, which needs
+installer access. Port 502 is often encrypted, as the iHomeManager uses it for
+its link to the inverter; the plain ports are usually 503 and 504. Each port
+takes one connection, and the protocol asks for one second between requests.
+When an iHomeManager owns the grid meter, the inverter no longer knows the
+grid power, import, export or house load: this is where they come from.
 
 Register numbers as in Sungrow's iHomeManager protocol, cross-checked against
 the projects named in the README. The sign of the grid power is not
@@ -45,7 +47,21 @@ FEED_IN_LIMITATION: Final[Mapping[int, str]] = {0xAA: "on", 0x55: "off", 1: "on"
 
 CHARGER_STATES: Final[Mapping[int, str]] = {1: "idle", 2: "standby", 3: "charging", 6: "completed"}
 
-CHARGER_MODES: Final[Mapping[int, str]] = {0xA0: "fast", 0xA1: "eco"}
+#: 0xA0 and 0xA1 are the protocol's codes. With a wallbox, firmware SV930
+#: reports the modes of the iSolarCloud app instead.
+CHARGER_MODES: Final[Mapping[int, str]] = {
+    0xA0: "fast",
+    0xA1: "eco",
+    0xA4: "fast_charging",
+    0xA5: "eco_fast",
+    0xA6: "eco_economic",
+    0xA7: "time_plan",
+}
+
+#: Wallbox states that only a wallbox that is there reports.
+CHARGER_PRESENT_STATES: Final = frozenset({"standby", "charging", "completed"})
+#: The app's wallbox modes; the protocol's own codes are also there without one.
+APP_CHARGER_MODES: Final = frozenset({"fast_charging", "eco_fast", "eco_economic", "time_plan"})
 
 _BATTERY = frozenset({BATTERY})
 _CHARGER = frozenset({CHARGER})
@@ -108,12 +124,29 @@ FIELDS = (
 )
 
 
+def has_charger(values: Mapping[str, Any]) -> bool:
+    """Return True if the values show a wallbox that the iHomeManager manages.
+
+    Without one, the iHomeManager still answers the wallbox registers (status
+    "idle", mode "fast", control "off"), so they prove nothing by themselves.
+    A wallbox shows itself once a car is plugged in, by its power, by the
+    control being on or by one of the app's modes. One that only shows itself
+    later is added then: the entry reloads when a new part turns up.
+    """
+    return (
+        values.get("charger_status") in CHARGER_PRESENT_STATES
+        or bool(values.get("charger_power"))
+        or values.get("charger_enabled") == "on"
+        or values.get("charger_mode") in APP_CHARGER_MODES
+    )
+
+
 def probe(values: Mapping[str, Any], identity: Identity) -> frozenset[str]:
     """Return what the iHomeManager manages, judged by what it answers."""
     found: set[str] = set()
     if present(values, "battery_capacity"):
         found.add(BATTERY)
-    if values.get("charger_status") is not None:
+    if has_charger(values):
         found.add(CHARGER)
     if identity.phases == 3 or present(values, "phase_b_voltage", "phase_c_voltage"):
         found.add(THREE_PHASE)

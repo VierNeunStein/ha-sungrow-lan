@@ -22,10 +22,9 @@ from .const import (
     CONF_TLS,
     CONF_UNIT_ID,
     CONF_WALLBOX_UNIT,
-    DEFAULT_PORT,
+    DEFAULT_PORTS,
     DEFAULT_SCAN_INTERVAL,
     DEFAULT_UNITS,
-    DEFAULT_WALLBOX_PORT,
     DEVICE_TYPES,
     DOMAIN,
     MANUFACTURER,
@@ -47,7 +46,7 @@ def _schema(device_type: str, *, reconfigure: bool = False) -> vol.Schema:
     """Return the form for a device type."""
     fields: dict[Any, Any] = {
         vol.Required(CONF_HOST): cv.string,
-        vol.Required(CONF_PORT, default=DEFAULT_WALLBOX_PORT if device_type == WALLBOX else DEFAULT_PORT): cv.port,
+        vol.Required(CONF_PORT, default=DEFAULT_PORTS[device_type]): cv.port,
         vol.Required(CONF_UNIT_ID, default=DEFAULT_UNITS[device_type]): UNIT_ID,
     }
     if device_type == WALLBOX:
@@ -59,7 +58,7 @@ def _schema(device_type: str, *, reconfigure: bool = False) -> vol.Schema:
 
 async def _async_probe(data: dict[str, Any], *, search_wallbox: bool = False) -> tuple[Identity, Identity | None]:
     """Connect, find out what answers, and disconnect again."""
-    client = create_client(data[CONF_HOST], data[CONF_PORT], data.get(CONF_TLS, False))
+    client = create_client(data[CONF_HOST], data[CONF_PORT], data.get(CONF_TLS, False), data[CONF_DEVICE_TYPE])
     try:
         identity, _values = await async_identify(client, data[CONF_DEVICE_TYPE], data[CONF_UNIT_ID])
         wallbox = None

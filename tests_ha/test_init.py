@@ -4,7 +4,8 @@ from __future__ import annotations
 
 import pytest
 
-from custom_components.sungrow_lan.const import CONF_WALLBOX_UNIT
+from custom_components.sungrow_lan.const import CONF_WALLBOX_UNIT, REQUEST_DELAY
+from custom_components.sungrow_lan.coordinator import create_client
 from custom_components.sungrow_lan.device import STALE_POLLS
 from custom_components.sungrow_lan.modbus import ModbusConnectionError, ModbusTimeout
 from homeassistant.config_entries import ConfigEntryState
@@ -25,6 +26,12 @@ from .conftest import (
 
 HYBRID = devices.HYBRID_SERIAL
 WALLBOX = devices.WALLBOX_SERIAL
+
+
+def test_home_manager_is_read_slowly() -> None:
+    """The iHomeManager's protocol asks for a second between requests; inverters are read quickly."""
+    assert create_client(HOST, 503, device_type="home_manager").request_delay == 1.0
+    assert create_client(HOST, PORT, device_type="inverter").request_delay == REQUEST_DELAY
 
 
 async def test_setup_and_unload(hass: HomeAssistant, network: FakeNetwork) -> None:

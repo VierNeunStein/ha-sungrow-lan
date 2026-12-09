@@ -67,7 +67,7 @@ auswählen, was hinzugefügt werden soll:
 | Gerät | Adresse | Port | Unit-ID |
 |---|---|---|---|
 | Wechselrichter | der WiNet-S-Dongle oder der LAN-Anschluss des Wechselrichters | 502 | 1 |
-| iHomeManager | der iHomeManager | 502 | 247 |
+| iHomeManager | der iHomeManager | 503 oder 504 (ohne SSL) | 247 |
 | Wallbox allein | die Wallbox | 516 (TLS) | 248 |
 
 - **Wallbox am Wechselrichter:** Beim Hinzufügen des Wechselrichters *Nach einer
@@ -77,8 +77,14 @@ auswählen, was hinzugefügt werden soll:
 - **iHomeManager:** Sein Modbus-Server muss zuerst eingeschaltet werden
   (Einstellungen des iHomeManagers, Weiterleitungskanal, ohne SSL). Das geht nur mit
   einer Installateur-Berechtigung in der iSolarCloud-App; meist muss das also dein
-  Installateur für dich erledigen. Solange es aus ist, nimmt der iHomeManager die
-  Verbindung an und trennt sie sofort wieder.
+  Installateur (oder dessen Support aus der Ferne) für dich erledigen. Solange es aus
+  ist, nimmt der iHomeManager die Verbindung an und trennt sie sofort wieder.
+  - **Port 502 ist oft verschlüsselt (SSL):** Der iHomeManager spricht darüber mit
+    dem Wechselrichter. Lass dir einen unverschlüsselten Port freischalten, meist 503
+    oder 504, und trag diesen ein. Jeder Port nimmt nur eine Verbindung an, ein
+    anderes Programm kann also den anderen Port nutzen.
+  - Das Protokoll des iHomeManagers verlangt eine Sekunde Pause zwischen zwei
+    Anfragen; ein Lesedurchgang dauert deshalb etwa sieben Sekunden.
 - **Optionen:** wie oft die Geräte gelesen werden, 10 bis 300 Sekunden (Standard 15).
 - **Neu konfigurieren:** Die Adresse eines Geräts lässt sich später ändern; die
   Integration prüft, dass dort dasselbe Gerät antwortet.

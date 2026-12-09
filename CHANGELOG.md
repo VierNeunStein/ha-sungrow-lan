@@ -12,7 +12,8 @@ First version.
   SG-RT, SG-KTL, SG-CX, SG-HX), detected by their device type code, with battery,
   grid meter, MPP trackers and phases detected from the device's answers.
 - Sungrow AC wallboxes, behind the inverter's WiNet-S or at their own address (TLS).
-- iHomeManager.
+- iHomeManager, on an unencrypted port (503 by default) with one second between
+  requests; a wallbox managed by it gets entities only once it shows itself.
 - Energy sensors for the energy dashboard with protection against glitches and
   restore after restarts.
 - Energy stored in the battery (level times capacity) and the PV energy used

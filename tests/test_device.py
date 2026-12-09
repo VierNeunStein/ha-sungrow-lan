@@ -295,6 +295,27 @@ class HomeManagerTest(DeviceTestCase):
         self.assertEqual(device.probe(), {BATTERY, CHARGER, THREE_PHASE})
         self.assert_only_reads()
 
+    async def test_no_wallbox_until_it_shows_itself(self) -> None:
+        # Without a wallbox the iHomeManager still answers: idle, control off, mode fast, 0 W.
+        self.units[247].u16(8552, 1).u16(8049, 0x55, HOLDING).u16(8048, 0xA0, HOLDING)
+        identity, values = await async_identify(self.client, "home_manager", 247)
+        device = SungrowDevice(self.client, identity, values)
+        data = await self.poll(device)
+        self.assertEqual((data["charger_status"], data["charger_enabled"]), ("idle", "off"))
+        self.assertEqual((data["charger_mode"], data["charger_power"]), ("fast", 0))
+        self.assertEqual(device.probe(), {BATTERY, THREE_PHASE})
+        self.units[247].u16(8552, 3)  # a car is plugged in and charging
+        await self.poll(device)
+        self.assertEqual(device.probe(), {BATTERY, CHARGER, THREE_PHASE})
+
+    async def test_wallbox_shown_by_an_app_mode(self) -> None:
+        self.units[247].u16(8552, 1).u16(8049, 0x55, HOLDING).u16(8048, 0xA5, HOLDING)
+        identity, values = await async_identify(self.client, "home_manager", 247)
+        device = SungrowDevice(self.client, identity, values)
+        data = await self.poll(device)
+        self.assertEqual(data["charger_mode"], "eco_fast")
+        self.assertIn(CHARGER, device.probe())
+
     async def test_wrong_device(self) -> None:
         self.units[247].u16(8000, 0x1234)
         with self.assertRaises(DeviceNotFound):

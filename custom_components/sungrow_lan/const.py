@@ -21,10 +21,10 @@ CONF_SEARCH_WALLBOX: Final = "search_wallbox"
 
 DEVICE_TYPES: Final = (INVERTER, HOME_MANAGER, WALLBOX)
 
-DEFAULT_PORT: Final = 502
-DEFAULT_WALLBOX_PORT: Final = 516
+#: The iHomeManager's port 502 is often encrypted (it uses it for its link to
+#: the inverter); its plain Modbus ports are usually 503 and 504.
+DEFAULT_PORTS: Final = {INVERTER: 502, HOME_MANAGER: 503, WALLBOX: 516}
 DEFAULT_UNITS: Final = {INVERTER: 1, HOME_MANAGER: 247, WALLBOX: 248}
-HOME_MANAGER_PORTS: Final = (502, 503, 504)
 
 # Options.
 DEFAULT_SCAN_INTERVAL: Final = 15
@@ -33,6 +33,8 @@ MAX_SCAN_INTERVAL: Final = 300
 
 #: Pause between two requests on the same connection, in seconds.
 REQUEST_DELAY: Final = 0.05
+#: The iHomeManager's protocol asks for at least one second between requests.
+REQUEST_DELAYS: Final = {HOME_MANAGER: 1.0}
 #: Seconds to wait for an answer, and for a connection.
 REQUEST_TIMEOUT: Final = 5.0
 CONNECT_TIMEOUT: Final = 5.0

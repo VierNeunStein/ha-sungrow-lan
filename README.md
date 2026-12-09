@@ -63,7 +63,7 @@ to add:
 | Device | Address | Port | Unit ID |
 |---|---|---|---|
 | Inverter | the WiNet-S dongle or the inverter's LAN port | 502 | 1 |
-| iHomeManager | the iHomeManager | 502 | 247 |
+| iHomeManager | the iHomeManager | 503 or 504 (without SSL) | 247 |
 | Wallbox on its own | the wallbox | 516 (TLS) | 248 |
 
 - **Wallbox behind the inverter:** tick *Look for a Sungrow wallbox connected to the
@@ -72,8 +72,14 @@ to add:
   inverter.
 - **iHomeManager:** its Modbus server must be switched on first (iHomeManager
   settings, forwarding channel, without SSL). This setting needs installer access in
-  the iSolarCloud app, so usually your installer has to switch it on for you. Without
-  it, the iHomeManager accepts the connection and closes it again at once.
+  the iSolarCloud app, so usually your installer (or their support, remotely) has to
+  switch it on for you. Without it, the iHomeManager accepts the connection and
+  closes it again at once.
+  - **Port 502 is often encrypted (SSL):** the iHomeManager uses it for its link to
+    the inverter. Ask for an unencrypted port, usually 503 or 504, and enter that one.
+    Each port takes only one connection, so another program can use the other port.
+  - The iHomeManager's protocol asks for one second between two requests, so one
+    read of it takes about seven seconds.
 - **Options:** how often the devices are read, 10 to 300 seconds (default 15).
 - **Reconfigure:** the address of a device can be changed later; the integration
   checks that the same device answers there.
