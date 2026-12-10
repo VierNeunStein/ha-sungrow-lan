@@ -121,6 +121,15 @@ nimm die Netzwerte von dort. Die Netzleistung des iHomeManagers wird wie in ande
 Projekten als positiv beim Bezug gelesen; bitte melde dich, wenn deine Werte das
 umgekehrte Vorzeichen haben.
 
+**Hausverbrauch gesamt.** Der iHomeManager zählt keine Energie fürs Haus. Deshalb
+bekommt er einen *Hausverbrauch gesamt*, der seine Netzzähler mit den Zählern der
+ebenfalls hinzugefügten Wechselrichter verrechnet: PV + Netzbezug + Batterie-Entladung -
+Batterie-Ladung - Einspeisung, so wie das Energie-Dashboard. Die Zähler haben zu
+verschiedenen Zeiten angefangen, die Zahl selbst sagt also wenig; um wie viel sie
+wächst, ist der Verbrauch des Hauses (zum Beispiel in einer Statistik-Karte mit der
+Änderung pro Tag). Dafür wird nichts zusätzlich von den Geräten gelesen, und solange ein
+Wechselrichter nicht antwortet, hat er keinen Wert.
+
 ## Nur lesen: was das heißt
 
 - Der Modbus-Client dieser Integration kennt nur die beiden Lesefunktionen; eine

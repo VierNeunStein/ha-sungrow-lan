@@ -572,6 +572,9 @@
       "total_grid_import_energy": {
         "name": "Grid import total"
       },
+      "total_house_energy": {
+        "name": "House consumption total"
+      },
       "total_pv_energy": {
         "name": "PV generation total"
       },

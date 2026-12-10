@@ -295,6 +295,9 @@
       "total_grid_import_energy": {
         "default": "mdi:transmission-tower-import"
       },
+      "total_house_energy": {
+        "default": "mdi:home-lightning-bolt"
+      },
       "total_pv_energy": {
         "default": "mdi:solar-power-variant"
       }

@@ -572,6 +572,9 @@
       "total_grid_import_energy": {
         "name": "Netzbezug gesamt"
       },
+      "total_house_energy": {
+        "name": "Hausverbrauch gesamt"
+      },
       "total_pv_energy": {
         "name": "PV-Erzeugung gesamt"
       },

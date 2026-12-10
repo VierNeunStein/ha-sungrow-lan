@@ -12,15 +12,19 @@ from homeassistant.components.sensor import (
     SensorEntityDescription,
     SensorStateClass,
 )
+from homeassistant.config_entries import ConfigEntryState
 from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.util import dt as dt_util
 
+from .const import DOMAIN, SLOT_MAIN
 from .coordinator import SungrowConfigEntry, SungrowCoordinator
 from .device import SungrowDevice
 from .entity import SungrowEntity
-from .registers import Field
+from .house import HOUSE_ENERGY, Inverter, house_energy
+from .models import HOME_MANAGER, HYBRID, STRING
+from .registers import BATTERY, Field
 
 # Values come from the coordinator; nothing is sent to the device.
 PARALLEL_UPDATES = 0
@@ -61,6 +65,8 @@ async def async_setup_entry(
                 continue
             sensor_class = SungrowCounterSensor if field.counter else SungrowSensor
             entities.append(sensor_class(coordinator, slot, field))
+    if coordinator.devices[SLOT_MAIN].profile.kind == HOME_MANAGER:
+        entities.append(SungrowHouseEnergySensor(coordinator, SLOT_MAIN, HOUSE_ENERGY))
     async_add_entities(entities)
 
 
@@ -106,3 +112,39 @@ class SungrowCounterSensor(SungrowSensor, RestoreSensor):
         state = await self.async_get_last_state()
         day = dt_util.as_local(state.last_updated).date() if state is not None else None
         self.sungrow_device.seed_counter(self.field.key, value, day)
+
+
+class SungrowHouseEnergySensor(SungrowSensor):
+    """The house's energy use: the iHomeManager's grid counters and the inverters' counters, balanced.
+
+    The inverters are the other entries of this integration; their last
+    readings are used, nothing extra is read from any device.
+    """
+
+    def _inverters(self) -> list[Inverter]:
+        """Return the counters of every inverter entry that is set up and answering."""
+        inverters: list[Inverter] = []
+        for entry in self.hass.config_entries.async_entries(DOMAIN):
+            if entry.state is not ConfigEntryState.LOADED:
+                continue
+            coordinator: SungrowCoordinator = entry.runtime_data
+            device = coordinator.devices.get(SLOT_MAIN)
+            if device is None or device.profile.kind not in (HYBRID, STRING):
+                continue
+            values = (coordinator.data or {}).get(SLOT_MAIN)
+            if not coordinator.last_update_success or not values:
+                # An inverter that does not answer would drop out of the sum.
+                return []
+            inverters.append(Inverter(values, BATTERY in device.capabilities))
+        return inverters
+
+    @property
+    def native_value(self) -> float | None:
+        """Return the balance in kWh."""
+        values = (self.coordinator.data or {}).get(self.slot, {})
+        return house_energy(values, self._inverters())
+
+    @property
+    def available(self) -> bool:
+        """Return True while every term is known."""
+        return super().available and self.native_value is not None

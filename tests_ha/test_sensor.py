@@ -169,6 +169,37 @@ async def test_home_manager(hass: HomeAssistant, network: FakeNetwork) -> None:
     assert state_of(hass, device_id, "charger_status") == "standby"
 
 
+async def test_house_energy(hass: HomeAssistant, network: FakeNetwork) -> None:
+    """The iHomeManager balances its grid counters with the inverter's counters."""
+    network.add(HOST, PORT, 1, devices.hybrid())
+    network.add(HOST, PORT + 1, 247, devices.home_manager())
+    inverter = inverter_entry()
+    await setup_entry(hass, inverter)
+    home_manager = MockConfigEntry(
+        domain=DOMAIN,
+        data={
+            CONF_DEVICE_TYPE: "home_manager",
+            CONF_HOST: HOST,
+            CONF_PORT: PORT + 1,
+            CONF_UNIT_ID: 247,
+            CONF_TLS: False,
+        },
+    )
+    await setup_entry(hass, home_manager)
+    device_id = f"{home_manager.entry_id}_main"
+    # PV 12345.6 + import 184.5 + discharge 2345.6 - charge 2500.0 - export 3453.6
+    state = hass.states.get(entity_id(hass, device_id, "total_house_energy"))
+    assert (state.state, state.attributes[ATTR_UNIT_OF_MEASUREMENT]) == ("8922.1", "kWh")
+    assert state.attributes["state_class"] == SensorStateClass.TOTAL
+    # Without the inverter, a term is missing: no value instead of a jump.
+    await hass.config_entries.async_unload(inverter.entry_id)
+    await home_manager.runtime_data.async_refresh()
+    await hass.async_block_till_done()
+    assert state_of(hass, device_id, "total_house_energy") == "unavailable"
+    # An inverter has no such value.
+    assert entity_id(hass, HYBRID, "total_house_energy") is None
+
+
 async def test_wallbox(hass: HomeAssistant, network: FakeNetwork) -> None:
     """Wallbox energy in kWh, and its local-time timestamps in the right time zone."""
     network.add(HOST, PORT, 1, devices.hybrid())

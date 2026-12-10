@@ -115,6 +115,14 @@ no grid entities; add the iHomeManager and take the grid values from there. The
 iHomeManager's grid power is taken as positive while importing, as in other
 projects; please report it if your values have the opposite sign.
 
+**House consumption total.** The iHomeManager counts no energy for the house, so it
+gets a *House consumption total* that balances its grid counters with the counters of
+the inverters you added as well: PV + grid import + battery discharge -
+battery charge - grid export, as the energy dashboard does. The counters started at different times,
+so the number itself means little; what it grows by is the house's use (in a
+statistic card with the change per day, for example). It reads nothing extra from the
+devices, and it has no value while an inverter does not answer.
+
 ## Read-only: what that means
 
 - The Modbus client in this integration only knows the two read functions; a request

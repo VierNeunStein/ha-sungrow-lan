@@ -8,6 +8,7 @@ import re
 import struct
 import unittest
 
+from custom_components.sungrow_lan.house import HOUSE_ENERGY
 from custom_components.sungrow_lan.modbus import READ_FUNCTIONS
 from custom_components.sungrow_lan.profiles import PROFILES
 from custom_components.sungrow_lan.registers import (
@@ -81,6 +82,8 @@ def _entity_fields() -> dict[str, set[str]]:
         for field in profile.fields:
             if field.entity:
                 fields.setdefault(field.key, set()).update(field.options or ())
+    # The iHomeManager's balance of its own and the inverters' counters.
+    fields[HOUSE_ENERGY.key] = set()
     return fields
 
 
