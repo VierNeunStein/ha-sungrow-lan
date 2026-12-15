@@ -3,13 +3,21 @@
 from __future__ import annotations
 
 import pytest
+from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.sungrow_lan.const import CONF_WALLBOX_UNIT, REQUEST_DELAY
+from custom_components.sungrow_lan.const import (
+    CONF_DEVICE_TYPE,
+    CONF_TLS,
+    CONF_UNIT_ID,
+    CONF_WALLBOX_UNIT,
+    DOMAIN,
+    REQUEST_DELAY,
+)
 from custom_components.sungrow_lan.coordinator import create_client
 from custom_components.sungrow_lan.device import STALE_POLLS
 from custom_components.sungrow_lan.modbus import ModbusConnectionError, ModbusTimeout
 from homeassistant.config_entries import ConfigEntryState
-from homeassistant.const import STATE_UNAVAILABLE
+from homeassistant.const import CONF_HOST, CONF_PORT, STATE_UNAVAILABLE
 from homeassistant.core import HomeAssistant
 
 from .conftest import (
@@ -193,3 +201,35 @@ async def test_reload_when_a_part_shows_up(hass: HomeAssistant, network: FakeNet
     await hass.async_block_till_done()
     assert entry.state is ConfigEntryState.LOADED
     assert state_of(hass, HYBRID, "battery_level") == "65.5"
+
+
+async def test_part_seen_before_stays_after_a_restart(hass: HomeAssistant, network: FakeNetwork) -> None:
+    """A wallbox behind the iHomeManager keeps its entities when no car is plugged in at the next start."""
+    registers = network.add(HOST, PORT, 247, devices.home_manager())
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        data={CONF_DEVICE_TYPE: "home_manager", CONF_HOST: HOST, CONF_PORT: PORT, CONF_UNIT_ID: 247, CONF_TLS: False},
+    )
+    await setup_entry(hass, entry)
+    device_id = f"{entry.entry_id}_main"
+    assert state_of(hass, device_id, "charger_status") == "standby"
+
+    # No car: the iHomeManager answers idle, fast and off, which prove no wallbox by themselves.
+    registers.u16(8552, 1).u16(8048, 0xA0, devices.HOLDING).u16(8049, 0x55, devices.HOLDING)
+    await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    assert "charger" in entry.runtime_data.devices["main"].capabilities
+    assert state_of(hass, device_id, "charger_status") == "idle"
+    assert state_of(hass, device_id, "charger_power") == "0"
+
+
+async def test_part_never_seen_gets_no_entities(hass: HomeAssistant, network: FakeNetwork) -> None:
+    """Without a wallbox ever showing itself, the iHomeManager gets no wallbox entities."""
+    registers = network.add(HOST, PORT, 247, devices.home_manager())
+    registers.u16(8552, 1).u16(8048, 0xA0, devices.HOLDING).u16(8049, 0x55, devices.HOLDING)
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        data={CONF_DEVICE_TYPE: "home_manager", CONF_HOST: HOST, CONF_PORT: PORT, CONF_UNIT_ID: 247, CONF_TLS: False},
+    )
+    await setup_entry(hass, entry)
+    assert entity_id(hass, f"{entry.entry_id}_main", "charger_status") is None

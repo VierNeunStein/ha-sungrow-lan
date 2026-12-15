@@ -11,7 +11,7 @@ from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import DOMAIN, MANUFACTURER, SLOT_MAIN
-from .coordinator import SungrowConfigEntry, SungrowCoordinator
+from .coordinator import SungrowCoordinator, device_unique_id
 from .device import SungrowDevice
 from .registers import Field
 
@@ -28,11 +28,6 @@ def _device_info_fields() -> frozenset[str]:
 #: that device's registry id (``via_device_id``); older ones by its identifier
 #: (``via_device``, deprecated since).
 LINK_BY_ID: Final = "via_device_id" in _device_info_fields()
-
-
-def device_unique_id(entry: SungrowConfigEntry, slot: str, device: SungrowDevice) -> str:
-    """Return the id of a device: its serial number, or the entry's id where it has none."""
-    return device.identity.serial or f"{entry.entry_id}_{slot}"
 
 
 def device_info(coordinator: SungrowCoordinator, slot: str) -> DeviceInfo:

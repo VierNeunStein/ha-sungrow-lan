@@ -11,6 +11,7 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_HOST, CONF_PORT, CONF_SCAN_INTERVAL
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryError
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 from homeassistant.util import dt as dt_util
 from homeassistant.util.ssl import get_default_no_verify_context
@@ -36,6 +37,11 @@ from .models import WALLBOX
 _LOGGER = logging.getLogger(__name__)
 
 type SungrowConfigEntry = ConfigEntry[SungrowCoordinator]
+
+
+def device_unique_id(entry: ConfigEntry, slot: str, device: SungrowDevice) -> str:
+    """Return the id of a device: its serial number, or the entry's id where it has none."""
+    return device.identity.serial or f"{entry.entry_id}_{slot}"
 
 
 def create_client(host: str, port: int, tls: bool = False, device_type: str = "") -> ReadOnlyModbusClient:
@@ -149,10 +155,10 @@ class SungrowCoordinator(DataUpdateCoordinator[dict[str, dict[str, Any]]]):
     def _check_capabilities(self) -> None:
         """Reload when a part shows up that had no entities yet (MPPT3 at sunrise, ...)."""
         grown: set[str] = set()
-        for device in self.devices.values():
+        for slot, device in self.devices.items():
             found = device.probe()
             if not self._capabilities_known:
-                device.capabilities = found
+                device.capabilities = found | self._registered_capabilities(slot, device)
             elif new := found - device.capabilities:
                 grown |= new
         self._capabilities_known = True
@@ -160,6 +166,27 @@ class SungrowCoordinator(DataUpdateCoordinator[dict[str, dict[str, Any]]]):
             self._reload_scheduled = True
             _LOGGER.info("New parts found (%s); reloading to add their entities", ", ".join(sorted(grown)))
             self.hass.config_entries.async_schedule_reload(self.config_entry.entry_id)
+
+    def _registered_capabilities(self, slot: str, device: SungrowDevice) -> frozenset[str]:
+        """Return the capabilities of the entities this device already has.
+
+        Some parts only show themselves now and then: a wallbox behind an
+        iHomeManager only while a car is plugged in, an MPP tracker only in
+        daylight. Once their entities exist, a restart in between must not
+        leave them unavailable; they go only when the user removes them.
+        """
+        registry = er.async_get(self.hass)
+        prefix = f"{device_unique_id(self.config_entry, slot, device)}_"
+        keys = {
+            entity.unique_id.removeprefix(prefix)
+            for entity in er.async_entries_for_config_entry(registry, self.config_entry.entry_id)
+            if entity.unique_id.startswith(prefix)
+        }
+        known: set[str] = set()
+        for field in device.profile.fields:
+            if field.key in keys:
+                known |= field.requires
+        return frozenset(known)
 
     async def async_shutdown(self) -> None:
         """Stop polling and close the connection."""
