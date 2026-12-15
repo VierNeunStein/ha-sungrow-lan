@@ -38,17 +38,24 @@ A hybrid inverter with an unknown type code in the Sungrow hybrid range is still
 added, as "Sungrow hybrid inverter (type 0x…)". Please open an issue with its
 diagnostics so it can get its proper name.
 
-So far, model detection has been checked on a real SH10RT-20 with a WiNet-S2 dongle;
-all other values are tested against simulated devices built from the known register
-maps. Reports from other models are very welcome.
+In daily use since December 2026 on a real SH10RT-20 with a WiNet-S2 dongle, a battery
+and an iHomeManager. All other models are tested against simulated devices
+built from the published register maps; the hybrid model list is the same as in the
+widely used community YAML package. Reports from other models are very welcome.
 
 ## Installation
 
-### HACS
+### Marketplace (Home Assistant 2026.11 and later) or HACS
 
-1. In HACS, open the menu (three dots), choose **Custom repositories**, add
-   `https://github.com/VierNeunStein/ha-sungrow-lan` with the type **Integration**.
-2. Search for **Sungrow LAN**, download it and restart Home Assistant.
+Until the integration is in the default list, add it as a custom repository:
+
+- **Marketplace:** **Settings → Marketplace**, menu (three dots) → **Add from link**,
+  enter `https://github.com/VierNeunStein/ha-sungrow-lan`.
+- **HACS (Home Assistant 2026.10 and older):** menu (three dots) → **Custom
+  repositories**, add `https://github.com/VierNeunStein/ha-sungrow-lan` with the type
+  **Integration**.
+
+Then search for **Sungrow LAN**, install it and restart Home Assistant.
 
 ### Manually
 

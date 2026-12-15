@@ -40,19 +40,26 @@ Ein Hybrid-Wechselrichter mit unbekanntem Typcode aus dem Sungrow-Hybrid-Bereich
 trotzdem eingerichtet, als „Sungrow hybrid inverter (type 0x…)“. Bitte eröffne dann
 ein Issue mit seinen Diagnosedaten, damit er seinen richtigen Namen bekommt.
 
-Bisher wurde die Modellerkennung an einem echten SH10RT-20 mit WiNet-S2-Dongle
-geprüft; alle anderen Werte sind gegen simulierte Geräte getestet, die nach den
-bekannten Registerlisten nachgebaut sind. Rückmeldungen zu anderen Modellen sind sehr
-willkommen.
+Seit Dezember 2026 im täglichen Einsatz an einem echten SH10RT-20 mit WiNet-S2-Dongle,
+Batterie und iHomeManager. Alle anderen Modelle sind gegen simulierte Geräte
+getestet, die nach den veröffentlichten Registerlisten nachgebaut sind; die Liste der
+Hybrid-Modelle ist dieselbe wie im verbreiteten YAML-Paket der Community.
+Rückmeldungen zu anderen Modellen sind sehr willkommen.
 
 ## Installation
 
-### HACS
+### Marketplace (Home Assistant 2026.11 und neuer) oder HACS
 
-1. In HACS das Menü (drei Punkte) öffnen, **Benutzerdefinierte Repositories** wählen
-   und `https://github.com/VierNeunStein/ha-sungrow-lan` mit dem Typ **Integration**
-   hinzufügen.
-2. Nach **Sungrow LAN** suchen, herunterladen und Home Assistant neu starten.
+Solange die Integration noch nicht in der Standardliste ist, als benutzerdefiniertes
+Repository hinzufügen:
+
+- **Marketplace:** **Einstellungen → Marketplace**, Menü (drei Punkte) → **Über Link
+  hinzufügen** (englisch *Add from link*), `https://github.com/VierNeunStein/ha-sungrow-lan` eingeben.
+- **HACS (Home Assistant 2026.10 und älter):** Menü (drei Punkte) →
+  **Benutzerdefinierte Repositories**, `https://github.com/VierNeunStein/ha-sungrow-lan`
+  mit dem Typ **Integration** hinzufügen.
+
+Dann nach **Sungrow LAN** suchen, installieren und Home Assistant neu starten.
 
 ### Von Hand
 

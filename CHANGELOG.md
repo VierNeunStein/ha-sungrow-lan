@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.0 (unreleased)
+## 0.1.0 (2026-12-15)
 
 First version.
 
@@ -18,5 +18,9 @@ First version.
   restore after restarts.
 - Energy stored in the battery (level times capacity) and the PV energy used
   directly in the house, also when an iHomeManager owns the grid meter.
+- House consumption total on the iHomeManager: its grid counters balanced with the
+  PV and battery counters of the inverter entries, as the energy dashboard does.
+- Parts that only show themselves now and then (a wallbox behind the iHomeManager
+  without a car, an MPP tracker at night) keep their entities across restarts.
 - Config flow with model detection, reconfigure flow, options (scan interval),
   diagnostics, English and German translations.
