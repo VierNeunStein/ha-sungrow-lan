@@ -41,7 +41,8 @@ jobs:
           # The oldest version hacs.json allows (Home Assistant 2025.10).
           - name: oldest supported
             python-version: "3.13"
-            install: pip install pytest-homeassistant-custom-component==0.13.289
+            # pycares 5 removed what the aiodns of that version needs.
+            install: pip install pytest-homeassistant-custom-component==0.13.289 "pycares<5"
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
