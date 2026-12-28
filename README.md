@@ -1,7 +1,7 @@
 # Sungrow LAN for Home Assistant
 
 [![Validate](https://github.com/VierNeunStein/ha-sungrow-lan/actions/workflows/validate.yml/badge.svg)](https://github.com/VierNeunStein/ha-sungrow-lan/actions/workflows/validate.yml)
-[![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://hacs.xyz/docs/faq/custom_repositories)
+[![HACS Default](https://img.shields.io/badge/HACS-Default-41BDF5.svg)](https://github.com/hacs/default)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 **Deutsch:** [README.de.md](README.de.md)
@@ -47,15 +47,9 @@ widely used community YAML package. Reports from other models are very welcome.
 
 ### Marketplace (Home Assistant 2026.11 and later) or HACS
 
-Until the integration is in the default list, add it as a custom repository:
-
-- **Marketplace:** **Settings → Marketplace**, menu (three dots) → **Add from link**,
-  enter `https://github.com/VierNeunStein/ha-sungrow-lan`.
-- **HACS (Home Assistant 2026.10 and older):** menu (three dots) → **Custom
-  repositories**, add `https://github.com/VierNeunStein/ha-sungrow-lan` with the type
-  **Integration**.
-
-Then search for **Sungrow LAN**, install it and restart Home Assistant.
+1. Open **Settings → Marketplace**, or **HACS** on Home Assistant 2026.10 and older.
+2. Search for **Sungrow LAN** and install it.
+3. Restart Home Assistant.
 
 ### Manually
 
