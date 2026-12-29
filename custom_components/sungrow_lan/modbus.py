@@ -9,6 +9,8 @@ Written for Sungrow devices and their quirks:
 
 * one connection, used for every request and kept open (a WiNet-S dongle
   accepts very few sessions and recovers slowly from reconnect storms);
+* a connection that worked and then breaks is opened again once, and the read
+  repeated; not more than once a minute, so this never becomes such a storm;
 * requests are serialised and spaced by a short pause;
 * answers to an earlier, timed-out request are recognised by their transaction
   id and dropped instead of being taken for the current answer;
@@ -49,6 +51,9 @@ EXCEPTION_NAMES: Final = {
 }
 #: Exception codes that mean "this register does not exist here".
 REFUSAL_CODES: Final = frozenset({1, 2, 3})
+
+#: Shortest time in seconds between two repeated reads after a broken connection.
+RECOVERY_INTERVAL: Final = 60.0
 
 _HEADER = struct.Struct(">HHHB")  # transaction id, protocol id, length, unit id
 _REQUEST = struct.Struct(">HHHBBHH")
@@ -98,6 +103,7 @@ class ReadOnlyModbusClient:
         timeout: float = 5.0,
         connect_timeout: float = 5.0,
         request_delay: float = 0.05,
+        reconnect_delay: float = 1.0,
         ssl_context: ssl.SSLContext | None = None,
     ) -> None:
         """Set up the client; it connects on the first read."""
@@ -106,6 +112,7 @@ class ReadOnlyModbusClient:
         self.timeout = timeout
         self.connect_timeout = connect_timeout
         self.request_delay = request_delay
+        self.reconnect_delay = reconnect_delay
         self._ssl_context = ssl_context
         self._reader: asyncio.StreamReader | None = None
         self._writer: asyncio.StreamWriter | None = None
@@ -113,6 +120,9 @@ class ReadOnlyModbusClient:
         self._transaction_id = 0
         self._last_request = 0.0
         self._timeouts_in_row = 0
+        #: True once the open connection has given an answer.
+        self._answered = False
+        self._last_recovery: float | None = None
         self.requests = 0
         self.errors = 0
         self.connects = 0
@@ -142,34 +152,56 @@ class ReadOnlyModbusClient:
             raise ValueError(f"Register address {address} is out of range")
 
         async with self._lock:
-            await self._ensure_connected()
-            await self._pace()
-            self.requests += 1
             try:
-                words = await asyncio.wait_for(self._exchange(unit, function, address, count), self.timeout)
-            except TimeoutError as err:
-                self.errors += 1
-                self._timeouts_in_row += 1
-                if self._timeouts_in_row >= 2:
-                    # Two silent answers in a row: start over with a clean connection.
-                    await self._drop()
-                raise ModbusTimeout(f"No answer from {self.host}:{self.port} unit {unit}") from err
-            except ModbusProtocolError:
-                self.errors += 1
+                return await self._read(unit, function, address, count)
+            except ModbusTimeout:
+                raise  # silent, not disconnected: asking again would only take longer
+            except ModbusConnectionError as err:
+                if not self._may_recover():
+                    raise
+                _LOGGER.debug("%s; connecting again", err)
+            self._last_recovery = time.monotonic()
+            await asyncio.sleep(self.reconnect_delay)
+            return await self._read(unit, function, address, count)
+
+    def _may_recover(self) -> bool:
+        """Return True if a connection that worked just broke, and that has not happened lately."""
+        if self.connected or not self._answered:
+            return False
+        return self._last_recovery is None or time.monotonic() - self._last_recovery >= RECOVERY_INTERVAL
+
+    async def _read(self, unit: int, function: int, address: int, count: int) -> list[int]:
+        """Send one read request, connecting first if needed; the caller holds the lock."""
+        await self._ensure_connected()
+        await self._pace()
+        self.requests += 1
+        try:
+            words = await asyncio.wait_for(self._exchange(unit, function, address, count), self.timeout)
+        except TimeoutError as err:
+            self.errors += 1
+            self._timeouts_in_row += 1
+            if self._timeouts_in_row >= 2:
+                # Two silent answers in a row: start over with a clean connection.
                 await self._drop()
-                raise
-            except ModbusExceptionResponse:
-                self.errors += 1
-                self._timeouts_in_row = 0
-                raise
-            except (OSError, asyncio.IncompleteReadError) as err:
-                self.errors += 1
-                await self._drop()
-                raise ModbusConnectionError(f"Connection to {self.host}:{self.port} lost: {err}") from err
-            finally:
-                self._last_request = time.monotonic()
+            raise ModbusTimeout(f"No answer from {self.host}:{self.port} unit {unit}") from err
+        except ModbusProtocolError:
+            self.errors += 1
+            await self._drop()
+            raise
+        except ModbusExceptionResponse:
+            self.errors += 1
             self._timeouts_in_row = 0
-            return words
+            self._answered = True
+            raise
+        except (OSError, asyncio.IncompleteReadError) as err:
+            self.errors += 1
+            await self._drop()
+            raise ModbusConnectionError(f"Connection to {self.host}:{self.port} lost: {err}") from err
+        finally:
+            self._last_request = time.monotonic()
+        self._timeouts_in_row = 0
+        self._answered = True
+        return words
 
     async def close(self) -> None:
         """Close the connection, if one is open."""
@@ -180,6 +212,7 @@ class ReadOnlyModbusClient:
         if self.connected:
             return
         await self._drop()
+        self._answered = False
         try:
             self._reader, self._writer = await asyncio.wait_for(
                 asyncio.open_connection(self.host, self.port, ssl=self._ssl_context),
