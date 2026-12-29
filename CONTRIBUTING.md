@@ -22,6 +22,7 @@ Everything in `custom_components/sungrow_lan`:
 | `models.py` | Device type codes, model names and families. |
 | `planner.py` | Groups registers into read blocks. |
 | `guards.py` | Protection of energy counters against glitches. |
+| `meter.py` | Estimated reading of the electricity meter. |
 | `device.py` | Identifies a device and polls it. |
 | the rest | Home Assistant: config flow, coordinator, entities, diagnostics, translations. |
 

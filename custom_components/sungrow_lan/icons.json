@@ -100,8 +100,14 @@
       "grid_draw_permitted": {
         "default": "mdi:transmission-tower-import"
       },
+      "grid_export_meter_reading": {
+        "default": "mdi:counter"
+      },
       "grid_export_power": {
         "default": "mdi:transmission-tower-export"
+      },
+      "grid_import_meter_reading": {
+        "default": "mdi:counter"
       },
       "grid_import_power": {
         "default": "mdi:transmission-tower-import"

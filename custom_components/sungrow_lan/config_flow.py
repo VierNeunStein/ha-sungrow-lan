@@ -11,10 +11,12 @@ from typing import Any
 
 import voluptuous as vol
 
-from homeassistant.config_entries import ConfigFlow, ConfigFlowResult, OptionsFlowWithReload
-from homeassistant.const import CONF_HOST, CONF_PORT, CONF_SCAN_INTERVAL
+from homeassistant.config_entries import ConfigEntryState, ConfigFlow, ConfigFlowResult, OptionsFlowWithReload
+from homeassistant.const import CONF_HOST, CONF_PORT, CONF_SCAN_INTERVAL, UnitOfEnergy
 from homeassistant.core import callback
 import homeassistant.helpers.config_validation as cv
+from homeassistant.helpers.selector import NumberSelector, NumberSelectorConfig, NumberSelectorMode
+from homeassistant.util import dt as dt_util
 
 from .const import (
     CONF_DEVICE_TYPE,
@@ -30,16 +32,27 @@ from .const import (
     MANUFACTURER,
     MAX_SCAN_INTERVAL,
     MIN_SCAN_INTERVAL,
+    SLOT_MAIN,
     SLOT_WALLBOX,
 )
-from .coordinator import SungrowConfigEntry, create_client
+from .coordinator import SungrowConfigEntry, SungrowCoordinator, create_client
 from .device import INVERTER, DeviceNotFound, async_find_wallbox, async_identify
+from .meter import COUNTER, ENTERED_AT, METER_READINGS, READING, estimate
 from .modbus import ModbusError
 from .models import HOME_MANAGER, WALLBOX, Identity
 
 _LOGGER = logging.getLogger(__name__)
 
 UNIT_ID = vol.All(vol.Coerce(int), vol.Range(min=0, max=255))
+METER_READING = NumberSelector(
+    NumberSelectorConfig(
+        min=0,
+        max=99_999_999,
+        step="any",
+        mode=NumberSelectorMode.BOX,
+        unit_of_measurement=UnitOfEnergy.KILO_WATT_HOUR,
+    )
+)
 
 
 def _schema(device_type: str, *, reconfigure: bool = False) -> vol.Schema:
@@ -199,12 +212,26 @@ class SungrowLanConfigFlow(ConfigFlow, domain=DOMAIN):
 
 
 class SungrowOptionsFlow(OptionsFlowWithReload):
-    """Change how often the devices are read."""
+    """Change how often the devices are read, and enter the reading of the electricity meter.
+
+    The reading is only saved in Home Assistant; nothing is sent to a device.
+    """
+
+    def __init__(self) -> None:
+        """Set up the flow."""
+        #: The estimates shown in the form, to notice which ones the user changed.
+        self._shown: dict[str, float] = {}
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        """Show the options."""
+        """Ask what to change; a wallbox has no grid counters, so only the interval is left."""
+        if self.config_entry.data[CONF_DEVICE_TYPE] == WALLBOX:
+            return await self.async_step_interval()
+        return self.async_show_menu(step_id="init", menu_options=["interval", "meter_reading"])
+
+    async def async_step_interval(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Change how often the devices are read."""
         if user_input is not None:
-            return self.async_create_entry(data=user_input)
+            return self.async_create_entry(data={**self.config_entry.options, **user_input})
         schema = vol.Schema(
             {
                 vol.Required(CONF_SCAN_INTERVAL, default=DEFAULT_SCAN_INTERVAL): vol.All(
@@ -213,6 +240,49 @@ class SungrowOptionsFlow(OptionsFlowWithReload):
             }
         )
         return self.async_show_form(
-            step_id="init",
+            step_id="interval",
             data_schema=self.add_suggested_values_to_schema(schema, self.config_entry.options),
+        )
+
+    def _grid_counters(self) -> dict[str, float]:
+        """Return the current grid counters by the key of their meter reading; empty while there are none."""
+        if self.config_entry.state is not ConfigEntryState.LOADED:
+            return {}
+        coordinator: SungrowCoordinator = self.config_entry.runtime_data
+        if not coordinator.last_update_success:
+            return {}
+        device = coordinator.devices[SLOT_MAIN]
+        return {
+            meter.field.key: counter
+            for meter in METER_READINGS
+            if (counter := device.live_counter(meter.counter_key)) is not None
+        }
+
+    async def async_step_meter_reading(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Enter what the electricity meter shows now."""
+        options = dict(self.config_entry.options)
+        counters = self._grid_counters()
+        if not counters:
+            return self.async_abort(reason="no_grid_counter")
+        if user_input is not None:
+            for key, counter in counters.items():
+                reading = user_input.get(key)
+                if reading is None:
+                    options.pop(key, None)
+                elif key not in options or reading != self._shown.get(key):
+                    options[key] = {
+                        READING: reading,
+                        COUNTER: counter,
+                        ENTERED_AT: dt_util.utcnow().isoformat(timespec="seconds"),
+                    }
+            return self.async_create_entry(data=options)
+        self._shown = {
+            key: value
+            for key, counter in counters.items()
+            if key in options and (value := estimate(options[key], counter)) is not None
+        }
+        schema = vol.Schema({vol.Optional(key): METER_READING for key in counters})
+        return self.async_show_form(
+            step_id="meter_reading",
+            data_schema=self.add_suggested_values_to_schema(schema, self._shown),
         )

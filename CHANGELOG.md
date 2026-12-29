@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- Estimated reading of the electricity meter: enter what the meter shows in the options
+  (grid import, grid export), and a sensor counts on from there. For information only,
+  not for billing.
+
 ## 0.1.0 (2026-12-15)
 
 First version.

@@ -81,7 +81,8 @@ to add:
     Each port takes only one connection, so another program can use the other port.
   - The iHomeManager's protocol asks for one second between two requests, so one
     read of it takes about seven seconds.
-- **Options:** how often the devices are read, 10 to 300 seconds (default 15).
+- **Options:** how often the devices are read, 10 to 300 seconds (default 15), and the
+  [reading of your electricity meter](#electricity-meter-reading-estimated).
 - **Reconfigure:** the address of a device can be changed later; the integration
   checks that the same device answers there.
 
@@ -123,6 +124,34 @@ battery charge - grid export, as the energy dashboard does. The counters started
 so the number itself means little; what it grows by is the house's use (in a
 statistic card with the change per day, for example). It reads nothing extra from the
 devices, and it has no value while an inverter does not answer.
+
+## Electricity meter reading (estimated)
+
+Enter once what your electricity meter shows, and the integration counts on from
+there: **Settings → Devices & services → Sungrow LAN → Configure → Enter meter
+reading**. You can enter grid import (usually 1.8.0 on the display) and, with a
+two-way meter, grid export (2.8.0). Each one you enter becomes a sensor: *Grid import
+meter reading (estimated)* and *Grid export meter reading (estimated)*. With an
+iHomeManager, enter the reading in the iHomeManager's options, as the grid meter
+belongs to it.
+
+> **For your information only, not for billing.** The value is not a reading of the
+> utility's meter. It is calculated from the one reading you entered and the counters of
+> your Sungrow system. Do not use it for billing, neither with your supplier or grid
+> operator nor with tenants, neighbours or an employer. Always read the meter itself
+> for that. In Germany, section 33 of the Measurement and Verification Act
+> ([MessEG](https://www.gesetze-im-internet.de/messeg/__33.html)) only allows measured
+> values in commercial or official dealings that come from a measuring instrument used
+> as intended; other countries have their own rules. This is not legal advice.
+
+- **It drifts.** Sungrow's grid meter and the utility's meter have different
+  tolerances. Compare them now and then and enter the current reading again.
+- Energy used while Home Assistant was off is included, as the device keeps counting.
+- **For the energy dashboard use *Grid import total* and *Grid export total*.** A
+  corrected reading would appear there as energy used or fed in.
+- Enter a new reading after your electricity meter or the Sungrow device was replaced.
+- The reading stays in Home Assistant. It is not sent to the device or anywhere else,
+  but it is part of the diagnostics file if you download one.
 
 ## Read-only: what that means
 
