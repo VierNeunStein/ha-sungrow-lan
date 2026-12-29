@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.0.2 (2026-12-29)
+
+### Fixed
+
+- A connection that the device closes now and then, such as shortly after a restart of
+  Home Assistant, is opened again at once and the read is repeated. The entities no longer
+  become unavailable until the next update. This happens at most once a minute; a device
+  that stays away is reported as before.
+
 ## 1.0.1 (2026-12-29)
 
 ### Added

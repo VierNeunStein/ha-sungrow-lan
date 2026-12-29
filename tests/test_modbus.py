@@ -5,6 +5,7 @@ from __future__ import annotations
 import socket
 import time
 import unittest
+from unittest.mock import patch
 
 from custom_components.sungrow_lan.modbus import (
     READ_FUNCTIONS,
@@ -28,7 +29,9 @@ class ClientTest(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self) -> None:
         regs = Registers().u16(13000, 0x1400).u16(13001, 7).u16(13050, 3, HOLDING).refuse(6100, 6100)
         self.server = await FakeModbusServer({1: regs}).start()
-        self.client = ReadOnlyModbusClient("127.0.0.1", self.server.port, timeout=0.5, request_delay=0)
+        self.client = ReadOnlyModbusClient(
+            "127.0.0.1", self.server.port, timeout=0.5, request_delay=0, reconnect_delay=0
+        )
 
     async def asyncTearDown(self) -> None:
         await self.client.close()
@@ -113,6 +116,43 @@ class ClientTest(unittest.IsolatedAsyncioTestCase):
         with self.assertRaises(ModbusConnectionError):
             await self.client.read_registers(1, 4, 12999, 1)
         self.assertEqual(await self.client.read_registers(1, 4, 12999, 1), [0x1400])
+
+    async def test_a_broken_connection_is_opened_again(self) -> None:
+        await self.client.read_registers(1, 4, 12999, 1)
+        self.server.close_after = 2
+        self.assertEqual(await self.client.read_registers(1, 4, 13000, 1), [7])
+        self.assertEqual(self.client.connects, 2)
+        self.assertEqual(self.client.errors, 1)
+        self.assertEqual(self.server.functions, {4})
+
+    async def test_a_connection_that_keeps_breaking_is_not_opened_again_and_again(self) -> None:
+        await self.client.read_registers(1, 4, 12999, 1)
+        self.server.close_after = 2
+        await self.client.read_registers(1, 4, 12999, 1)
+        self.server.close_after = 4
+        with self.assertRaises(ModbusConnectionError):
+            await self.client.read_registers(1, 4, 12999, 1)
+        self.assertEqual(self.server.connections, 2)
+        # After a quiet minute the next break is covered again.
+        await self.client.read_registers(1, 4, 12999, 1)
+        self.server.close_after = 6
+        with patch("custom_components.sungrow_lan.modbus.RECOVERY_INTERVAL", 0):
+            self.assertEqual(await self.client.read_registers(1, 4, 12999, 1), [0x1400])
+
+    async def test_a_silent_device_is_not_asked_again(self) -> None:
+        await self.client.read_registers(1, 4, 12999, 1)
+        self.server.silent_units.add(1)
+        for _ in range(2):
+            with self.assertRaises(ModbusTimeout):
+                await self.client.read_registers(1, 4, 12999, 1)
+        self.assertEqual(len(self.server.requests), 3)
+
+    async def test_a_device_that_is_gone_is_reported(self) -> None:
+        await self.client.read_registers(1, 4, 12999, 1)
+        await self.server.stop()
+        with self.assertRaises(ModbusConnectionError):
+            await self.client.read_registers(1, 4, 12999, 1)
+        self.assertFalse(self.client.connected)
 
     async def test_nothing_listening(self) -> None:
         client = ReadOnlyModbusClient("127.0.0.1", _free_port(), connect_timeout=1)
