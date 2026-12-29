@@ -131,6 +131,29 @@ wächst, ist der Verbrauch des Hauses (zum Beispiel in einer Statistik-Karte mit
 Änderung pro Tag). Dafür wird nichts zusätzlich von den Geräten gelesen, und solange ein
 Wechselrichter nicht antwortet, hat er keinen Wert.
 
+## Dashboard
+
+![Dashboard mit Energiefluss, Tageswerten, geschätztem Zählerstand, Batterie und Wallbox (simulierte Geräte)](images/dashboard-de.png)
+
+Die Integration bringt ein eigenes Dashboard mit: den Energiefluss gerade jetzt, die
+Werte von heute, den [geschätzten Zählerstand](#zählerstand-geschätzt), Batterie und
+Wallbox, eine Verlaufsansicht und eine Ansicht mit allen Werten jedes Geräts. Es findet
+die Entitäten selbst, zeigt nur, was du hast, und ändert nichts an deiner Anlage.
+
+1. **Einstellungen → Dashboards → Dashboard hinzufügen** öffnen und **Sungrow LAN**
+   auswählen.
+2. Bietet deine Home-Assistant-Version es dort nicht an, füge ein leeres Dashboard hinzu,
+   öffne es, wähle **Bearbeiten → ⋮ → Raw-Konfigurationseditor** und trag ein:
+
+   ```yaml
+   strategy:
+     type: custom:sungrow-lan
+   ```
+
+Lade nach einem Update der Integration oder wenn ein Gerät dazukommt die Seite im Browser
+neu. Die beiden Karten kannst du auch in eigenen Dashboards verwenden:
+`custom:sungrow-lan-flow-card` und `custom:sungrow-lan-meter-card`, beide ohne Optionen.
+
 ## Zählerstand (geschätzt)
 
 Trag einmal ein, was dein Stromzähler anzeigt, und die Integration zählt von dort

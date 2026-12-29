@@ -125,6 +125,28 @@ so the number itself means little; what it grows by is the house's use (in a
 statistic card with the change per day, for example). It reads nothing extra from the
 devices, and it has no value while an inverter does not answer.
 
+## Dashboard
+
+![Dashboard with energy flow, today's energy, estimated meter reading, battery and wallbox (simulated devices)](images/dashboard-en.png)
+
+The integration brings its own dashboard: the energy flow right now, today's energy, the
+[estimated meter reading](#electricity-meter-reading-estimated), battery and wallbox, a
+history view, and a view with every value of every device. It finds the entities itself,
+shows only the parts you have, and changes nothing on your system.
+
+1. Open **Settings → Dashboards → Add dashboard** and choose **Sungrow LAN**.
+2. If your Home Assistant version does not offer it there, add an empty dashboard, open
+   it, choose **Edit → ⋮ → Raw configuration editor** and enter:
+
+   ```yaml
+   strategy:
+     type: custom:sungrow-lan
+   ```
+
+After an update of the integration, or when a device was added, reload the page in the
+browser. The two cards can also be used in your own dashboards:
+`custom:sungrow-lan-flow-card` and `custom:sungrow-lan-meter-card`, both without options.
+
 ## Electricity meter reading (estimated)
 
 Enter once what your electricity meter shows, and the integration counts on from

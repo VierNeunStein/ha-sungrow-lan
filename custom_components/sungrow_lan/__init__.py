@@ -8,12 +8,22 @@ from __future__ import annotations
 
 from homeassistant.const import CONF_HOST, CONF_PORT, Platform
 from homeassistant.core import HomeAssistant
+import homeassistant.helpers.config_validation as cv
+from homeassistant.helpers.typing import ConfigType
 
-from .const import CONF_DEVICE_TYPE, CONF_TLS
+from .const import CONF_DEVICE_TYPE, CONF_TLS, DOMAIN
 from .coordinator import SungrowConfigEntry, SungrowCoordinator, create_client
+from .dashboard import async_register_dashboard
 from .entity import async_register_main_device
 
 PLATFORMS: list[Platform] = [Platform.SENSOR]
+CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
+
+
+async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
+    """Set up what all config entries share: the dashboard."""
+    await async_register_dashboard(hass)
+    return True
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: SungrowConfigEntry) -> bool:

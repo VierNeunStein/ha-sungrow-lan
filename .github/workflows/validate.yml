@@ -27,6 +27,14 @@ jobs:
       # Protocol, registers, guards and resources: no packages needed.
       - run: python -m unittest discover -s tests -t . -v
 
+  tests-dashboard:
+    name: Tests of the dashboard
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      # Node.js comes with the runner; no packages needed.
+      - run: node --test tests/*.test.mjs
+
   tests-ha:
     name: Tests with Home Assistant (${{ matrix.name }})
     runs-on: ubuntu-latest
