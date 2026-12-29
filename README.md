@@ -43,6 +43,49 @@ and an iHomeManager. All other models are tested against simulated devices
 built from the published register maps; the hybrid model list is the same as in the
 widely used community YAML package. Reports from other models are very welcome.
 
+## Before you start: connect the devices
+
+The integration reads the devices over your home network, so each one you want to add
+needs an address there that Home Assistant can reach.
+
+**Use a LAN cable.** A WiNet-S dongle may also answer over Wi-Fi, depending on its
+firmware, but that is slower and less reliable. If values are missing or the connection
+drops, try a cable first.
+
+| Device | Where the cable goes |
+|---|---|
+| Inverter | The inverter's own LAN port if it has one, otherwise the LAN port of the WiNet-S dongle. The two can have different addresses. |
+| iHomeManager | Its LAN port. Modbus must also be [switched on by an installer](#ihomemanager-an-installer-has-to-switch-on-modbus). |
+| Wallbox | Its own network connection, or none if it is read through the inverter. |
+
+- **Same network:** connect the devices to the same router or switch as Home Assistant.
+  A guest network or a separate VLAN usually blocks the connection.
+- **Fixed address:** let your router always give each device the same IP address (DHCP
+  reservation). Otherwise the integration may lose the device when the address changes.
+- **One program per dongle:** see [Good to know](#good-to-know).
+- **Keep it local:** never forward the Modbus ports to the internet. Modbus TCP has no
+  password.
+- **Leave the wiring to a professional:** if a cover of the inverter, the iHomeManager or
+  the wallbox has to be opened to connect the cable, ask your installer. There can be
+  dangerous voltage behind it.
+
+### iHomeManager: an installer has to switch on Modbus
+
+The network cable alone is not enough. The Modbus server of the iHomeManager has to be
+switched on in its settings, and that needs **installer access** in iSolarCloud. With a
+normal owner account you usually cannot do it. Your installer, or their support, can do
+it remotely. Ask them for this:
+
+> Please switch on the Modbus TCP server (forwarding channel) of my iHomeManager for my
+> local network, **without SSL**, on port 503 or 504, and tell me the port.
+
+- **Why not port 502?** The iHomeManager often uses it, encrypted (SSL), for its link to
+  the inverter. The integration needs an unencrypted port.
+- **One connection per port:** if another program reads the iHomeManager too, ask for
+  both ports and use one for each program.
+- **Not switched on yet?** Then the iHomeManager accepts the connection and closes it
+  again at once, and the integration shows *No answer from the device*.
+
 ## Installation
 
 ### Marketplace (Home Assistant 2026.11 and later) or HACS
@@ -71,16 +114,10 @@ to add:
   inverter* when you add the inverter. The wallbox is then read through the same
   connection (units 3, 2 and 4 are tried) and shown as a device connected via the
   inverter.
-- **iHomeManager:** its Modbus server must be switched on first (iHomeManager
-  settings, forwarding channel, without SSL). This setting needs installer access in
-  the iSolarCloud app, so usually your installer (or their support, remotely) has to
-  switch it on for you. Without it, the iHomeManager accepts the connection and
-  closes it again at once.
-  - **Port 502 is often encrypted (SSL):** the iHomeManager uses it for its link to
-    the inverter. Ask for an unencrypted port, usually 503 or 504, and enter that one.
-    Each port takes only one connection, so another program can use the other port.
-  - The iHomeManager's protocol asks for one second between two requests, so one
-    read of it takes about seven seconds.
+- **iHomeManager:** an installer has to
+  [switch on its Modbus server](#ihomemanager-an-installer-has-to-switch-on-modbus)
+  first. Enter the unencrypted port you were given, usually 503 or 504. Its protocol asks
+  for one second between two requests, so one read of it takes about seven seconds.
 - **Options:** how often the devices are read, 10 to 300 seconds (default 15), and the
   [reading of your electricity meter](#electricity-meter-reading-estimated).
 - **Reconfigure:** the address of a device can be changed later; the integration

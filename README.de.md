@@ -46,6 +46,52 @@ getestet, die nach den veröffentlichten Registerlisten nachgebaut sind; die Lis
 Hybrid-Modelle ist dieselbe wie im verbreiteten YAML-Paket der Community.
 Rückmeldungen zu anderen Modellen sind sehr willkommen.
 
+## Vorab: Geräte anschließen
+
+Die Integration liest die Geräte über dein Heimnetz. Jedes Gerät, das du hinzufügen
+willst, braucht dort eine Adresse, die Home Assistant erreichen kann.
+
+**Nimm ein LAN-Kabel.** Ein WiNet-S-Dongle antwortet je nach Firmware auch über WLAN, das
+ist aber langsamer und weniger zuverlässig. Fehlen Werte oder bricht die Verbindung ab,
+versuche es zuerst mit einem Kabel.
+
+| Gerät | Wohin das Kabel kommt |
+|---|---|
+| Wechselrichter | An den eigenen LAN-Anschluss des Wechselrichters, falls vorhanden, sonst an den LAN-Anschluss des WiNet-S-Dongles. Beide können verschiedene Adressen haben. |
+| iHomeManager | An seinen LAN-Anschluss. Zusätzlich muss ein [Installateur Modbus freischalten](#ihomemanager-ein-installateur-muss-modbus-freischalten). |
+| Wallbox | An ihren eigenen Netzwerkanschluss; nicht nötig, wenn sie über den Wechselrichter gelesen wird. |
+
+- **Gleiches Netz:** Schließe die Geräte an denselben Router oder Switch an wie Home
+  Assistant. Ein Gastnetz oder ein getrenntes VLAN blockiert die Verbindung meist.
+- **Feste Adresse:** Lass deinen Router jedem Gerät immer dieselbe IP-Adresse geben
+  (DHCP-Reservierung). Sonst kann die Integration das Gerät verlieren, wenn sich die
+  Adresse ändert.
+- **Ein Programm pro Dongle:** siehe [Gut zu wissen](#gut-zu-wissen).
+- **Nur im Heimnetz:** Leite die Modbus-Ports nie ins Internet weiter. Modbus TCP hat kein
+  Passwort.
+- **Verkabelung vom Fachbetrieb:** Muss für das Kabel eine Abdeckung an Wechselrichter,
+  iHomeManager oder Wallbox geöffnet werden, frag deinen Installateur. Dahinter kann
+  gefährliche Spannung anliegen.
+
+### iHomeManager: Ein Installateur muss Modbus freischalten
+
+Das Netzwerkkabel allein reicht nicht. Der Modbus-Server des iHomeManagers muss in seinen
+Einstellungen eingeschaltet werden, und das geht nur mit einer
+**Installateur-Berechtigung** in iSolarCloud. Mit einem normalen Betreiber-Konto kannst du
+das in der Regel nicht selbst. Dein Installateur oder dessen Support kann es aus der Ferne
+erledigen. Bitte ihn zum Beispiel so darum:
+
+> Bitte schalten Sie an meinem iHomeManager den Modbus-TCP-Server (Weiterleitungskanal)
+> für mein lokales Netz frei, **ohne SSL**, auf Port 503 oder 504, und nennen Sie mir den
+> Port.
+
+- **Warum nicht Port 502?** Den nutzt der iHomeManager oft verschlüsselt (SSL) für die
+  Verbindung zum Wechselrichter. Die Integration braucht einen unverschlüsselten Port.
+- **Eine Verbindung pro Port:** Liest noch ein anderes Programm den iHomeManager, lass dir
+  beide Ports freischalten und nimm für jedes Programm einen.
+- **Noch nicht freigeschaltet?** Dann nimmt der iHomeManager die Verbindung an und trennt
+  sie sofort wieder, und die Integration meldet *Keine Antwort vom Gerät*.
+
 ## Installation
 
 ### Marketplace (Home Assistant 2026.11 und neuer) oder HACS
@@ -74,17 +120,11 @@ auswählen, was hinzugefügt werden soll:
   Sungrow-Wallbox am Wechselrichter suchen* anhaken. Die Wallbox wird dann über
   dieselbe Verbindung gelesen (es werden die Units 3, 2 und 4 probiert) und als Gerät
   angezeigt, das über den Wechselrichter verbunden ist.
-- **iHomeManager:** Sein Modbus-Server muss zuerst eingeschaltet werden
-  (Einstellungen des iHomeManagers, Weiterleitungskanal, ohne SSL). Das geht nur mit
-  einer Installateur-Berechtigung in der iSolarCloud-App; meist muss das also dein
-  Installateur (oder dessen Support aus der Ferne) für dich erledigen. Solange es aus
-  ist, nimmt der iHomeManager die Verbindung an und trennt sie sofort wieder.
-  - **Port 502 ist oft verschlüsselt (SSL):** Der iHomeManager spricht darüber mit
-    dem Wechselrichter. Lass dir einen unverschlüsselten Port freischalten, meist 503
-    oder 504, und trag diesen ein. Jeder Port nimmt nur eine Verbindung an, ein
-    anderes Programm kann also den anderen Port nutzen.
-  - Das Protokoll des iHomeManagers verlangt eine Sekunde Pause zwischen zwei
-    Anfragen; ein Lesedurchgang dauert deshalb etwa sieben Sekunden.
+- **iHomeManager:** Zuerst muss ein Installateur
+  [den Modbus-Server freischalten](#ihomemanager-ein-installateur-muss-modbus-freischalten).
+  Trag den unverschlüsselten Port ein, den er dir nennt, meist 503 oder 504. Das Protokoll
+  des iHomeManagers verlangt eine Sekunde Pause zwischen zwei Anfragen; ein Lesedurchgang
+  dauert deshalb etwa sieben Sekunden.
 - **Optionen:** wie oft die Geräte gelesen werden, 10 bis 300 Sekunden (Standard 15),
   und der [Stand deines Stromzählers](#zählerstand-geschätzt).
 - **Neu konfigurieren:** Die Adresse eines Geräts lässt sich später ändern; die
