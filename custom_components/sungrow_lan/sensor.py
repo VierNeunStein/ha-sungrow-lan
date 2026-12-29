@@ -15,14 +15,16 @@ from homeassistant.components.sensor import (
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.util import dt as dt_util
 
 from .const import DOMAIN, SLOT_MAIN
-from .coordinator import SungrowConfigEntry, SungrowCoordinator
+from .coordinator import SungrowConfigEntry, SungrowCoordinator, device_unique_id
 from .device import SungrowDevice
 from .entity import SungrowEntity
 from .house import HOUSE_ENERGY, Inverter, house_energy
+from .meter import ENTERED_AT, METER_READINGS, READING, MeterReading, estimate
 from .models import HOME_MANAGER, HYBRID, STRING
 from .registers import BATTERY, Field
 
@@ -67,6 +69,14 @@ async def async_setup_entry(
             entities.append(sensor_class(coordinator, slot, field))
     if coordinator.devices[SLOT_MAIN].profile.kind == HOME_MANAGER:
         entities.append(SungrowHouseEnergySensor(coordinator, SLOT_MAIN, HOUSE_ENERGY))
+    registry = er.async_get(hass)
+    prefix = device_unique_id(entry, SLOT_MAIN, coordinator.devices[SLOT_MAIN])
+    for meter in METER_READINGS:
+        if meter.field.key in entry.options:
+            entities.append(SungrowMeterReadingSensor(coordinator, meter))
+        elif entity_id := registry.async_get_entity_id("sensor", DOMAIN, f"{prefix}_{meter.field.key}"):
+            # The user took the reading out of the options again.
+            registry.async_remove(entity_id)
     async_add_entities(entities)
 
 
@@ -148,3 +158,25 @@ class SungrowHouseEnergySensor(SungrowSensor):
     def available(self) -> bool:
         """Return True while every term is known."""
         return super().available and self.native_value is not None
+
+
+class SungrowMeterReadingSensor(SungrowSensor):
+    """An estimate of the utility meter's reading, counted on from the reading the user entered.
+
+    For information only, not for billing.
+    """
+
+    def __init__(self, coordinator: SungrowCoordinator, meter: MeterReading) -> None:
+        """Set up the sensor from the reading in the options."""
+        super().__init__(coordinator, SLOT_MAIN, meter.field)
+        self._counter_key = meter.counter_key
+        self._entered = coordinator.config_entry.options[meter.field.key]
+        self._attr_extra_state_attributes = {
+            "entered_reading": self._entered[READING],
+            ENTERED_AT: self._entered[ENTERED_AT],
+        }
+
+    @property
+    def native_value(self) -> float | None:
+        """Return the estimated reading in kWh."""
+        return estimate(self._entered, self.sungrow_device.live_counter(self._counter_key))

@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.0.1 (2026-12-29)
+
+### Added
+
+- Estimated reading of the electricity meter: enter what the meter shows in the options
+  (grid import, grid export), and a sensor counts on from there. For information only,
+  not for billing.
+- Dashboard: energy flow, today's energy, the estimated meter reading, battery, wallbox,
+  history and all values of every device. It is offered under **Add dashboard** and finds
+  the entities itself.
+
+### Changed
+
+- The options start with a menu: update interval or meter reading.
+
 ## 0.1.0 (2026-12-15)
 
 First version.

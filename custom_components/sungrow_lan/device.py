@@ -255,6 +255,18 @@ class SungrowDevice:
         """Return the capabilities the current values show."""
         return self.profile.probe(self.values, self.identity)
 
+    def live_counter(self, key: str) -> float | None:
+        """Return a counter, or None while the device does not count it.
+
+        An inverter whose grid meter belongs to an iHomeManager still answers
+        its grid counters, but they stand still. ``capabilities`` may remember
+        a meter from before, so this looks at the current values.
+        """
+        field = next((field for field in self.profile.fields if field.key == key), None)
+        if field is None or not field.requires <= self.probe():
+            return None
+        return self.values.get(key)
+
     async def async_poll(self, now: float, today: date) -> dict[str, Any]:
         """Read all values once.
 

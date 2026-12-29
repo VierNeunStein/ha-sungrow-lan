@@ -85,7 +85,8 @@ auswählen, was hinzugefügt werden soll:
     anderes Programm kann also den anderen Port nutzen.
   - Das Protokoll des iHomeManagers verlangt eine Sekunde Pause zwischen zwei
     Anfragen; ein Lesedurchgang dauert deshalb etwa sieben Sekunden.
-- **Optionen:** wie oft die Geräte gelesen werden, 10 bis 300 Sekunden (Standard 15).
+- **Optionen:** wie oft die Geräte gelesen werden, 10 bis 300 Sekunden (Standard 15),
+  und der [Stand deines Stromzählers](#zählerstand-geschätzt).
 - **Neu konfigurieren:** Die Adresse eines Geräts lässt sich später ändern; die
   Integration prüft, dass dort dasselbe Gerät antwortet.
 
@@ -129,6 +130,60 @@ verschiedenen Zeiten angefangen, die Zahl selbst sagt also wenig; um wie viel si
 wächst, ist der Verbrauch des Hauses (zum Beispiel in einer Statistik-Karte mit der
 Änderung pro Tag). Dafür wird nichts zusätzlich von den Geräten gelesen, und solange ein
 Wechselrichter nicht antwortet, hat er keinen Wert.
+
+## Dashboard
+
+![Dashboard mit Energiefluss, Tageswerten, geschätztem Zählerstand, Batterie und Wallbox (simulierte Geräte)](images/dashboard-de.png)
+
+Die Integration bringt ein eigenes Dashboard mit: den Energiefluss gerade jetzt, die
+Werte von heute, den [geschätzten Zählerstand](#zählerstand-geschätzt), Batterie und
+Wallbox, eine Verlaufsansicht und eine Ansicht mit allen Werten jedes Geräts. Es findet
+die Entitäten selbst, zeigt nur, was du hast, und ändert nichts an deiner Anlage.
+
+1. **Einstellungen → Dashboards → Dashboard hinzufügen** öffnen und **Sungrow LAN**
+   auswählen.
+2. Bietet deine Home-Assistant-Version es dort nicht an, füge ein leeres Dashboard hinzu,
+   öffne es, wähle **Bearbeiten → ⋮ → Raw-Konfigurationseditor** und trag ein:
+
+   ```yaml
+   strategy:
+     type: custom:sungrow-lan
+   ```
+
+Lade nach einem Update der Integration oder wenn ein Gerät dazukommt die Seite im Browser
+neu. Die beiden Karten kannst du auch in eigenen Dashboards verwenden:
+`custom:sungrow-lan-flow-card` und `custom:sungrow-lan-meter-card`, beide ohne Optionen.
+
+## Zählerstand (geschätzt)
+
+Trag einmal ein, was dein Stromzähler anzeigt, und die Integration zählt von dort
+weiter: **Einstellungen → Geräte & Dienste → Sungrow LAN → Konfigurieren →
+Zählerstand eintragen**. Eintragen kannst du den Netzbezug (auf der Anzeige meist
+1.8.0) und bei einem Zweirichtungszähler die Einspeisung (2.8.0). Aus jedem
+eingetragenen Stand wird ein Sensor: *Zählerstand Netzbezug (geschätzt)* und
+*Zählerstand Einspeisung (geschätzt)*. Mit iHomeManager trägst du den Stand in dessen
+Optionen ein, denn ihm gehört der Netzzähler.
+
+> **Nur zur Information, nicht zur Abrechnung.** Der Wert ist nicht am Zähler des
+> Messstellenbetreibers abgelesen, sondern aus dem einmal eingetragenen Stand und den
+> Zählern deiner Sungrow-Anlage berechnet. Verwende ihn nicht zur Abrechnung, weder
+> gegenüber Stromanbieter oder Netzbetreiber noch gegenüber Mietern, Nachbarn oder
+> Arbeitgeber. Lies dafür immer den Zähler selbst ab. In Deutschland erlaubt § 33 des
+> Mess- und Eichgesetzes
+> ([MessEG](https://www.gesetze-im-internet.de/messeg/__33.html)) im geschäftlichen
+> und amtlichen Verkehr nur Messwerte, für die ein Messgerät bestimmungsgemäß
+> verwendet wurde; andere Länder haben eigene Regeln. Das ist keine Rechtsberatung.
+
+- **Der Wert läuft mit der Zeit auseinander.** Der Netzzähler von Sungrow und dein
+  Stromzähler haben unterschiedliche Toleranzen. Vergleiche sie ab und zu und trag den
+  aktuellen Stand neu ein.
+- Was verbraucht wurde, während Home Assistant aus war, ist enthalten, denn das Gerät
+  zählt weiter.
+- **Nimm fürs Energie-Dashboard *Netzbezug gesamt* und *Netzeinspeisung gesamt*.** Ein
+  korrigierter Zählerstand würde dort als Verbrauch oder Einspeisung erscheinen.
+- Trag nach einem Tausch des Stromzählers oder des Sungrow-Geräts einen neuen Stand ein.
+- Der Zählerstand bleibt in Home Assistant. Er wird weder an das Gerät noch sonst
+  wohin gesendet, steht aber in der Diagnosedatei, wenn du eine herunterlädst.
 
 ## Nur lesen: was das heißt
 

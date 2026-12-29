@@ -22,7 +22,9 @@ Everything in `custom_components/sungrow_lan`:
 | `models.py` | Device type codes, model names and families. |
 | `planner.py` | Groups registers into read blocks. |
 | `guards.py` | Protection of energy counters against glitches. |
+| `meter.py` | Estimated reading of the electricity meter. |
 | `device.py` | Identifies a device and polls it. |
+| `dashboard.py`, `frontend/` | The dashboard: a strategy and two cards, plain JavaScript without a build step. |
 | the rest | Home Assistant: config flow, coordinator, entities, diagnostics, translations. |
 
 The files up to `device.py` do not import Home Assistant, so they can be tested
@@ -48,6 +50,9 @@ without it.
 ```bash
 # Protocol, registers, guards and resources: no packages needed
 python -m unittest discover -s tests -t .
+
+# The dashboard (Node.js 22 or later): no packages needed
+node --test tests/*.test.mjs
 
 # Inside Home Assistant (Linux or macOS)
 pip install -r requirements_test.txt

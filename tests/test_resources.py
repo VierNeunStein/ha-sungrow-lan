@@ -9,6 +9,7 @@ import struct
 import unittest
 
 from custom_components.sungrow_lan.house import HOUSE_ENERGY
+from custom_components.sungrow_lan.meter import METER_READINGS
 from custom_components.sungrow_lan.modbus import READ_FUNCTIONS
 from custom_components.sungrow_lan.profiles import PROFILES
 from custom_components.sungrow_lan.registers import (
@@ -84,6 +85,8 @@ def _entity_fields() -> dict[str, set[str]]:
                 fields.setdefault(field.key, set()).update(field.options or ())
     # The iHomeManager's balance of its own and the inverters' counters.
     fields[HOUSE_ENERGY.key] = set()
+    # The estimated readings of the electricity meter.
+    fields.update({meter.field.key: set() for meter in METER_READINGS})
     return fields
 
 
@@ -151,6 +154,17 @@ class TranslationTest(unittest.TestCase):
                 self.assertIn(reason, config["abort"], f"{language} {reason}")
             for step in ("user", "inverter", "home_manager", "wallbox", "reconfigure"):
                 self.assertIn(step, config["step"], f"{language} {step}")
+            options = data["options"]
+            self.assertEqual(set(options["step"]), {"init", *options["step"]["init"]["menu_options"]}, language)
+            self.assertIn("no_grid_counter", options["abort"], language)
+
+    def test_meter_readings_are_marked_as_estimates(self) -> None:
+        """The estimate must never look like a reading that may be used for billing."""
+        for language, estimated, billing in (("en", "(estimated)", "billing"), ("de", "(geschätzt)", "Abrechnung")):
+            data = self.languages[language]
+            for meter in METER_READINGS:
+                self.assertIn(estimated, data["entity"]["sensor"][meter.field.key]["name"])
+            self.assertIn(billing, data["options"]["step"]["meter_reading"]["description"])
 
     def test_exceptions(self) -> None:
         coordinator = (COMPONENT_DIR / "coordinator.py").read_text(encoding="utf-8")

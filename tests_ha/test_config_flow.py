@@ -268,6 +268,8 @@ async def test_options(hass: HomeAssistant, network: FakeNetwork) -> None:
     entry = inverter_entry()
     await setup_entry(hass, entry)
     result = await hass.config_entries.options.async_init(entry.entry_id)
+    assert result["type"] is FlowResultType.MENU
+    result = await hass.config_entries.options.async_configure(result["flow_id"], {"next_step_id": "interval"})
     assert result["type"] is FlowResultType.FORM
     with pytest.raises(InvalidData):
         await hass.config_entries.options.async_configure(result["flow_id"], {CONF_SCAN_INTERVAL: 5})

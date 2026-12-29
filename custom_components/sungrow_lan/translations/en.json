@@ -90,13 +90,35 @@
     "step": {
       "init": {
         "title": "Options",
+        "menu_options": {
+          "interval": "Update interval",
+          "meter_reading": "Enter meter reading"
+        }
+      },
+      "interval": {
+        "title": "Update interval",
         "data": {
           "scan_interval": "Update interval (seconds)"
         },
         "data_description": {
           "scan_interval": "How often the devices are read. 10 seconds or more; a WiNet-S dongle does not like faster polling."
         }
+      },
+      "meter_reading": {
+        "title": "Electricity meter reading",
+        "description": "Read your electricity meter now and enter what it shows. The integration counts on from there with the grid counters of your Sungrow system.\n\n**This is an estimate for your information only.** It is not a reading of the meter itself, so do not use it for billing: not for your supplier or grid operator, nor to bill tenants or others. For that, always read the meter itself.\n\nLeave a field empty if you do not want that estimate.",
+        "data": {
+          "grid_import_meter_reading": "Meter reading, grid import",
+          "grid_export_meter_reading": "Meter reading, grid export"
+        },
+        "data_description": {
+          "grid_import_meter_reading": "Usually 1.8.0 on the meter's display.",
+          "grid_export_meter_reading": "Usually 2.8.0 on the meter's display (two-way meters only)."
+        }
       }
+    },
+    "abort": {
+      "no_grid_counter": "This device has no grid counters at the moment. Either it does not answer, or the grid meter belongs to another device: with an iHomeManager, enter the reading in the iHomeManager's options."
     }
   },
   "entity": {
@@ -302,11 +324,33 @@
           "other": "Other"
         }
       },
+      "grid_export_meter_reading": {
+        "name": "Grid export meter reading (estimated)",
+        "state_attributes": {
+          "entered_reading": {
+            "name": "Entered reading"
+          },
+          "entered_at": {
+            "name": "Entered at"
+          }
+        }
+      },
       "grid_export_power": {
         "name": "Grid export power"
       },
       "grid_frequency": {
         "name": "Grid frequency"
+      },
+      "grid_import_meter_reading": {
+        "name": "Grid import meter reading (estimated)",
+        "state_attributes": {
+          "entered_reading": {
+            "name": "Entered reading"
+          },
+          "entered_at": {
+            "name": "Entered at"
+          }
+        }
       },
       "grid_import_power": {
         "name": "Grid import power"

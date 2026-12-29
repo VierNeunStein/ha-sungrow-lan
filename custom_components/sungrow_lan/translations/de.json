@@ -90,13 +90,35 @@
     "step": {
       "init": {
         "title": "Optionen",
+        "menu_options": {
+          "interval": "Abfrageintervall",
+          "meter_reading": "Zählerstand eintragen"
+        }
+      },
+      "interval": {
+        "title": "Abfrageintervall",
         "data": {
           "scan_interval": "Abfrageintervall (Sekunden)"
         },
         "data_description": {
           "scan_interval": "Wie oft die Geräte gelesen werden. 10 Sekunden oder mehr; ein WiNet-S-Dongle mag keine schnellere Abfrage."
         }
+      },
+      "meter_reading": {
+        "title": "Zählerstand",
+        "description": "Lies deinen Stromzähler jetzt ab und trag ein, was er anzeigt. Die Integration zählt von dort mit den Netzzählern deiner Sungrow-Anlage weiter.\n\n**Das ist ein geschätzter Wert, nur zu deiner Information.** Er ist nicht am Zähler selbst abgelesen und darf nicht zur Abrechnung verwendet werden: weder gegenüber Stromanbieter oder Netzbetreiber noch gegenüber Mietern oder anderen. Lies dafür immer den Zähler selbst ab.\n\nLass ein Feld leer, wenn du diesen Wert nicht möchtest.",
+        "data": {
+          "grid_import_meter_reading": "Zählerstand Netzbezug",
+          "grid_export_meter_reading": "Zählerstand Einspeisung"
+        },
+        "data_description": {
+          "grid_import_meter_reading": "Auf der Anzeige des Zählers meist 1.8.0.",
+          "grid_export_meter_reading": "Auf der Anzeige des Zählers meist 2.8.0 (nur bei Zweirichtungszählern)."
+        }
       }
+    },
+    "abort": {
+      "no_grid_counter": "Dieses Gerät hat gerade keine Netzzähler. Entweder antwortet es nicht, oder der Netzzähler gehört einem anderen Gerät: Mit iHomeManager trägst du den Zählerstand in dessen Optionen ein."
     }
   },
   "entity": {
@@ -302,11 +324,33 @@
           "other": "Anderer Wert"
         }
       },
+      "grid_export_meter_reading": {
+        "name": "Zählerstand Einspeisung (geschätzt)",
+        "state_attributes": {
+          "entered_reading": {
+            "name": "Eingetragener Stand"
+          },
+          "entered_at": {
+            "name": "Eingetragen am"
+          }
+        }
+      },
       "grid_export_power": {
         "name": "Einspeiseleistung"
       },
       "grid_frequency": {
         "name": "Netzfrequenz"
+      },
+      "grid_import_meter_reading": {
+        "name": "Zählerstand Netzbezug (geschätzt)",
+        "state_attributes": {
+          "entered_reading": {
+            "name": "Eingetragener Stand"
+          },
+          "entered_at": {
+            "name": "Eingetragen am"
+          }
+        }
       },
       "grid_import_power": {
         "name": "Netzbezugsleistung"
