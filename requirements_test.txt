@@ -2,4 +2,4 @@
 # The plugin pins the matching Home Assistant version; Dependabot keeps it current.
 pytest-homeassistant-custom-component==0.13.375
 # habluetooth 10 removed what the test fixtures of that version patch.
-habluetooth<10
+habluetooth<11
