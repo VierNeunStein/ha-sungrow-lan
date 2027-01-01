@@ -28,6 +28,8 @@ class FakeModbusServer:
         self.pad_bytes = 0
         #: Close the connection when this many requests have arrived.
         self.close_after: int | None = None
+        #: Stop the next answer after this many bytes (the rest never comes).
+        self.split_after: int | None = None
         self.connections = 0
         self.port = 0
         self._server: asyncio.Server | None = None
@@ -72,7 +74,10 @@ class FakeModbusServer:
                 while self.late_answers:
                     self.late_answers -= 1
                     writer.write(self._frame((transaction_id - 1) & 0xFFFF, unit, answer))
-                writer.write(self._frame(transaction_id, unit, answer))
+                frame = self._frame(transaction_id, unit, answer)
+                if self.split_after is not None:
+                    frame, self.split_after = frame[: self.split_after], None
+                writer.write(frame)
                 await writer.drain()
         except (asyncio.IncompleteReadError, ConnectionError):
             pass

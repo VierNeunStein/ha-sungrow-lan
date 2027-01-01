@@ -86,6 +86,15 @@ class ClientTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(await self.client.read_registers(1, 4, 12999, 1), [0x1400])
         self.assertEqual(self.client.connects, 2)
 
+    async def test_an_answer_that_stops_halfway_ends_the_connection(self) -> None:
+        for size in (7, 9):  # after the header, and within the data
+            with self.subTest(size=size):
+                self.server.split_after = size
+                with self.assertRaises(ModbusTimeout):
+                    await self.client.read_registers(1, 4, 12999, 1)
+                self.assertFalse(self.client.connected)
+                self.assertEqual(await self.client.read_registers(1, 4, 12999, 1), [0x1400])
+
     async def test_late_answers_are_dropped(self) -> None:
         await self.client.read_registers(1, 4, 12999, 1)
         self.server.late_answers = 2
