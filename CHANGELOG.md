@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- If a device stops in the middle of an answer, the connection is opened again at once. Before,
+  the rest of that answer could disturb the next read.
+
 ## 1.0.2 (2026-12-29)
 
 ### Fixed

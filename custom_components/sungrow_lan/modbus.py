@@ -120,6 +120,8 @@ class ReadOnlyModbusClient:
         self._transaction_id = 0
         self._last_request = 0.0
         self._timeouts_in_row = 0
+        #: True while an answer has been read in part.
+        self._in_frame = False
         #: True once the open connection has given an answer.
         self._answered = False
         self._last_recovery: float | None = None
@@ -180,8 +182,9 @@ class ReadOnlyModbusClient:
         except TimeoutError as err:
             self.errors += 1
             self._timeouts_in_row += 1
-            if self._timeouts_in_row >= 2:
-                # Two silent answers in a row: start over with a clean connection.
+            if self._timeouts_in_row >= 2 or self._in_frame:
+                # Two silent answers in a row, or an answer that stopped halfway: its rest would
+                # be taken for the next answer. Start over with a clean connection.
                 await self._drop()
             raise ModbusTimeout(f"No answer from {self.host}:{self.port} unit {unit}") from err
         except ModbusProtocolError:
@@ -247,14 +250,17 @@ class ReadOnlyModbusClient:
     async def _exchange(self, unit: int, function: int, address: int, count: int) -> list[int]:
         assert self._reader is not None and self._writer is not None
         transaction_id = self._next_transaction_id()
+        self._in_frame = False
         self._writer.write(_REQUEST.pack(transaction_id, 0, 6, unit, function, address, count))
         await self._writer.drain()
         while True:
             header = await self._reader.readexactly(_HEADER.size)
+            self._in_frame = True
             answer_id, protocol, length, _unit = _HEADER.unpack(header)
             if protocol != 0 or not 2 <= length <= _MAX_FRAME_LENGTH:
                 raise ModbusProtocolError(f"Invalid frame header (protocol {protocol}, length {length})")
             pdu = await self._reader.readexactly(length - 1)
+            self._in_frame = False
             if answer_id != transaction_id:
                 _LOGGER.debug("Dropped a late answer (transaction %s, waiting for %s)", answer_id, transaction_id)
                 continue
